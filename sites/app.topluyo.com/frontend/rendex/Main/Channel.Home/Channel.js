@@ -14,6 +14,7 @@ App.Channel.Hash = function (text) {
 
 App.Channel.Show = function(show){
 
+  $Base.set('#post-reply',null)
   $("#channel-code-input").value = show.channel.id
 
   if(show.channel.type==-20 || show.channel.type==10 || show.channel.type==20){

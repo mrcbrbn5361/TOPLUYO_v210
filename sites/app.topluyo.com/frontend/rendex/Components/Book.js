@@ -28,7 +28,7 @@ window.addEventListener('blur', () => {
 });
 
 window.addEventListener("resize",function(){
-  if(Components.Book.book) Components.Book.book.show()
+  if(Components.Book.book && Components.Book.book.button) Components.Book.show(Components.Book.book.button, Components.Book.book)
 });
 
 
@@ -58,64 +58,68 @@ Components.Book.show = function(button,book,direction){
   
   Components.Book.book.button = button
 
+  const MARGIN = 8
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+
   let bound = button.getBoundingClientRect()
+
+  // Yatay boyut sınırı: dar ekranlarda menü taşmasın
+  book.style.maxWidth = (window.innerWidth - 2 * MARGIN) + "px"
   let bookBound = book.getBoundingClientRect()
 
   if (direction == null) {
     direction = bound.y > window.innerHeight / 2 ? "up" : "down"
   }
 
+  let spaceUp    = bound.top - MARGIN
+  let spaceDown  = window.innerHeight - bound.bottom - MARGIN
+  let spaceLeft  = bound.left - MARGIN
+  let spaceRight = window.innerWidth - bound.right - MARGIN
+
+  // Seçilen yönde yer yoksa daha geniş tarafa çevir
+  if (direction == "up"    && bookBound.height > spaceUp    && spaceDown  > spaceUp)    direction = "down"
+  if (direction == "down"  && bookBound.height > spaceDown  && spaceUp    > spaceDown)  direction = "up"
+  if (direction == "left"  && bookBound.width  > spaceLeft  && spaceRight > spaceLeft)  direction = "right"
+  if (direction == "right" && bookBound.width  > spaceRight && spaceLeft  > spaceRight) direction = "left"
+
+  // Dikey alan sınırı: taşan menü içeride kaydırılır
+  let availableY = window.innerHeight - 2 * MARGIN
+  if (direction == "up")   availableY = Math.min(availableY, Math.max(96, spaceUp))
+  if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
+  book.style.maxHeight = availableY + "px"
+  book.style.overflowY = bookBound.height > availableY ? "auto" : null
+
   if (direction == "up") {
-    book.style.bottom = (window.innerHeight - bound.y) + "px"
-    let x = (bound.x + bound.width / 2) - bookBound.width / 2
-
-    if (x + bookBound.width > window.innerWidth) { // sağa yasla
-      x = window.innerWidth - bookBound.width
-    }
-    if (x < 0) x = 0
-
+    book.style.bottom = (window.innerHeight - bound.top) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
     book.style.left = x + "px"
     book.style.top = null
     book.style.right = null
   }
 
   if (direction == "down") {
-    book.style.top = (bound.y + bound.height) + "px"
-    let x = (bound.x + bound.width / 2) - bookBound.width / 2
-
-    if (x + bookBound.width > window.innerWidth) { // sağa yasla
-      x = window.innerWidth - bookBound.width
-    }
-    if (x < 0) x = 0
-
+    book.style.top = (bound.bottom) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
     book.style.left = x + "px"
     book.style.bottom = null
     book.style.right = null
   }
 
   if (direction == "left") {
-    book.style.right = (window.innerWidth - bound.x) + "px"
-    let y = (bound.y + bound.height / 2) - bookBound.height / 2
-
-    if (y + bookBound.height > window.innerHeight) { // alta yasla
-      y = window.innerHeight - bookBound.height
-    }
-    if (y < 0) y = 0
-
+    book.style.right = (window.innerWidth - bound.left) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
     book.style.top = y + "px"
     book.style.bottom = null
     book.style.left = null
   }
 
   if (direction == "right") {
-    book.style.left = (bound.x + bound.width) + "px"
-    let y = (bound.y + bound.height / 2) - bookBound.height / 2
-
-    if (y + bookBound.height > window.innerHeight) { // alta yasla
-      y = window.innerHeight - bookBound.height
-    }
-    if (y < 0) y = 0
-
+    book.style.left = (bound.right) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
     book.style.top = y + "px"
     book.style.bottom = null
     book.style.right = null

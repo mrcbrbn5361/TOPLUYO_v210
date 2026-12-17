@@ -10,7 +10,7 @@ $> PROPS := DATA.(map[string]string)
   <meta name="color-scheme" content="light dark" />
   <title>{{ PROPS["PageTitle"] }}</title>
   <meta name="description" content="{{ PROPS["PageDescription"] }}"></meta>
-  <meta name="keywords" content="topluyo, kanal, sohbet odaları, topluluk, grup"></meta>
+  <meta name="keywords" content="engelsiz meydan, engelsizmeydan, topluyo, kanal, sohbet odaları, topluluk, grup"></meta>
   <link id="group/image" rel="icon" sizes="any" type="image" href="{{ PROPS["AppImage"] }}"></link>
   
   <script> const API_END_POINT = {{ PROPS["API_END_POINT"] }}</script>
@@ -33,15 +33,15 @@ $> PROPS := DATA.(map[string]string)
   <!--  <script src="https://app.kodluyo.com/1d791c42d8af96d5b5428453a186c2cf/onlines/"></script> --> 
   <!-- PWA -->
   <meta name="apple-mobile-web-app-status-bar"content="white">
-  <meta name="theme-color" content="black">
+  <meta name="theme-color" content="#131210">
   <!-- <link rel="manifest" href="/manifest.json"> -->
 
   <style>
-  @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap');
   body{
     font-family: "Nunito", sans-serif;
     font-optical-sizing: auto;
-    --primary:#DE11BA;
+    --primary:#F2B233;
   }
   </style>
 
@@ -121,9 +121,9 @@ $> PROPS := DATA.(map[string]string)
   
   <div down flex-cx gap style="background:transparent;color:inherit;" onclick="Components.Book.show(this,ContextMenu.GroupProfile)">
     <div favicon style="font-size:2.5em;">
-      <img $src="#header.image" alt="topluyo logo" src="/_logo.svg">
+      <img $src="#header.image" alt="Engelsiz Meydan logo" src="/_logo.svg">
     </div>
-    <h1 style="margin:0;font-size:1em;" hide-on-mobile $html="#header.name">Topluyo</h1>    
+    <h1 style="margin:0;font-size:1em;" hide-on-mobile $html="#header.name">Engelsiz Meydan</h1>    
   </div>
   
 
@@ -151,13 +151,13 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
   <div flex-cx gap style="overflow:hidden;display:none;">
-    <a down $data-source="group.instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://www.instagram.com/topluyocom/"></a>
-    <a down $data-source="group.youtube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://www.youtube.com/@Topluyo"></a>
-    <a down $data-source="group.x" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://www.x.com/@Topluyo"></a>
-    <a down $data-source="group.kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://kick.com/topluyo"></a>
-    <a down $data-source="group.twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://twitch.tv/topluyo"></a>
-    <a down $data-source="group.linkedin" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://www.linkedin.com/company/topluyo"></a>
-    <a down $data-source="group.tiktok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://www.tiktok.com/@topluyo"></a>
+    <a down $data-source="group.instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.youtube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.x" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.linkedin" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.tiktok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
     <a down $data-source="group.steam" style="display:none" documenter-icon="steam" flex-cx mobile-tablet-style="display:none;" target="_blank" href="/"></a>
     <a down $data-source="group.github" style="display:none" documenter-icon="github" flex-cx mobile-tablet-style="display:none;" target="_blank" href="/"></a>
   </div>
@@ -198,18 +198,6 @@ $> PROPS := DATA.(map[string]string)
   <style> #header-join-button:empty{ display:none; } </style>
 
 
-  <div down $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'" onclick="Components.Book.show(this,ContextMenu.UserProfile)" id="user-profile" flex-cx gap>
-    <div favicon style="font-size:2.5em;">
-      <img $src="user.image" src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="/>
-    </div>
-    <div flex-y mobile-style="display:none;">
-      <div $html="user.name">•••</div>
-      <div style="font-size:.8em;opacity:.8;">@<b $html="user.nick">•••</b></div>
-    </div>
-  </div>
-  
-  
-  
   <div down icon-button onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>
   </div>
@@ -251,10 +239,30 @@ $> PROPS := DATA.(map[string]string)
 
 <footer flex-cx center gap>
 
-  <div icon-button button-language-selector>
-    <div documenter-icon="language"></div>
+  <!-- Kullanıcı paneli: Discord'daki gibi sol altta -->
+  <div id="user-profile-dock">
+    <div down $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'" onclick="App.Menu.ShowOwnProfile(this)" id="user-profile" flex-x center gap>
+      <div favicon style="font-size:2em;">
+        <img $src="user.image" src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="/>
+      </div>
+      <div flex-y mobile-style="display:none;" style="min-width:0;line-height:1.15;text-align:left;">
+        <div style="font-size:.85em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" $html="user.name">•••</div>
+        <div style="font-size:.7em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@<b $html="user.nick">•••</b></div>
+      </div>
+    </div>
+    <style>
+      #user-profile-dock{
+        position:absolute; left:.5em; top:0; height:100%;
+        display:flex; align-items:center; z-index:2; max-width:40%;
+      }
+      #user-profile-dock #user-profile{
+        height:2.4em; padding:0 .4em; border-radius:.5em; overflow:hidden; cursor:pointer;
+      }
+      #user-profile-dock #user-profile:hover{ background:var(--hover); }
+      #user-profile-dock #user-profile favicon{ width:1.9em; height:1.9em; min-width:1.9em; }
+      #user-profile-dock #user-profile favicon img{ width:100%; height:100%; object-fit:cover; }
+    </style>
   </div>
-
 
   <div enable-on-debug icon-button onclick="
     Components.Modal({
@@ -283,12 +291,12 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
 
-  <a href="/~library" icon-button>
-    <div documenter-icon="play"></div>
-  </a>
-
   <space class="widgets" flex-x center style="height:100%"></space>
 
+
+  <div icon-button button-language-selector>
+    <div documenter-icon="language"></div>
+  </div>
 
   <div icon-button id="button-widget">
     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z"/></svg>
@@ -306,11 +314,6 @@ $> PROPS := DATA.(map[string]string)
     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z"/></svg>
     <div badge="notifications"></div>
   </div>
-
-  <div icon-button id="button-message">
-    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z"/></svg>
-    <div badge="messages"></div>
-  </div>
 </footer>
 
 
@@ -319,10 +322,16 @@ $> PROPS := DATA.(map[string]string)
   <div class="groups">
       <!-- Anasayfa -->
       <a down over class="group" href="/"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path fill="currentColor" d="M160-120v-480l320-240 320 240v480H560v-280H400v280H160Z"/></svg></a>
+      <!-- Mesajlar (DM) -->
+      <div down over class="group rail-message" id="button-message">
+        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z"/></svg>
+        <div badge="messages"></div>
+      </div>
+      <div class="groups-separator"></div>
       <!-- Market -->
       <a down over class="group" href="/-tr/~market/" style="background:transparent;"><img src="/_market.svg"></a>
       <!-- Sunucu Oluştur -->
-      <div down over class="group" onclick="Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path fill="currentColor" d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg></div>
+      <div down over class="group" event="group/new"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path fill="currentColor" d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg></div>
       <!-- Sunucular -->
       <div class="group-list" $add="mygroups" $rendex="MyGroupsList"></div>
   </div>

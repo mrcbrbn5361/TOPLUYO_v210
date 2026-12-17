@@ -9,11 +9,7 @@ $> $$PATH = $_1
 >
   <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
   <div menu-link $html="=member.{{$_.id}}.name" 
-    onclick="
-      Components.Book.show(this,ContextMenu.MemberInfo);
-      $Base.set('#member.nick', this.parent.attr('nick') );
-      $Base.set('#member', $Base.get('{{$$PATH}}{{$_.id}}') );
-  ">{{ $_.name }}</div>
+    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$PATH}}{{$_.id}}'))">{{ $_.name }}</div>
 
   <div menu-settings documenter-icon="times" over down 
     auto-color="#FF0000" style="color:var(--color);"

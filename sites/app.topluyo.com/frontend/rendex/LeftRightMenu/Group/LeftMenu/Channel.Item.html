@@ -34,7 +34,7 @@ $> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"
     "
   >{{ emoji_emoji($_['title']) }}</div>
   @elseif($_["type"]=='-20')
-  <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}'>
+  <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}' onerror="this.style.display='none'">
   @elseif($_["type"]==2)
   <div menu-icon channel-sort-icon documenter-icon="speaker"></div>
   @elseif($_['type']==10 || $_['type']==20)
@@ -104,7 +104,7 @@ $> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"
   @if(emoji_emoji($_["title"]))
     <div menu-icon channel-sort-icon>{{ emoji_emoji($_['title']) }}</div>
   @elseif($_["type"]=='-20')
-    <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}'>
+    <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}' onerror="this.style.display='none'">
   @elseif($_["type"]==2)
     <div menu-icon channel-sort-icon documenter-icon="speaker"></div>
   @elseif($_['type']==10 || $_['type']==20)

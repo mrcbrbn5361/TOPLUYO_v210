@@ -223,7 +223,7 @@ func main() {
   //db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
   db, err = sql.Open(
     "mysql", 
-    "master:master@unix(/run/mysqld/mysqld.sock)/db?parseTime=true",
+    "master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
   )
 
   db.SetMaxOpenConns(50)

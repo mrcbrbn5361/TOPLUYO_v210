@@ -33,3 +33,17 @@
 [hide-onlines] [online]:not([online="null"]){
   display: none;
 }
+
+/* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
+[view=group-right-menu] [menu-title]:has(+ [hide-offlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-offlines] [online]:not([online="null"])) [menu-title]:has(+ [hide-offlines]){
+  display: flex;
+}
+[view=group-right-menu] [menu-title]:has(+ [hide-onlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-onlines] [online="null"]) [menu-title]:has(+ [hide-onlines]){
+  display: flex;
+}

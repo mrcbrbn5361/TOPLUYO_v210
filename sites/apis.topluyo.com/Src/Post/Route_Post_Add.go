@@ -29,6 +29,7 @@ func Route_Post_Add(r *TopluyoRequest, param *TopluyoParameters) Response {
     return Error(nil,"text can not be empty")
   }
   code := String(param,"code")
+  reply_to := Int(param,"reply_to")
 
   access     := Func_Permission_Channel(channel_id,user_id)
   if(access & 2 == 0){
@@ -39,6 +40,12 @@ func Route_Post_Add(r *TopluyoRequest, param *TopluyoParameters) Response {
 
   id := Add_Post(code,text,user_id,channel_id,0)
   if(id!=0){
+    if(reply_to>0){
+      replied := SelectInt("SELECT `id` FROM `post` WHERE `id`=? AND `channel_id`=? LIMIT 1", reply_to, channel_id)
+      if(replied>0){
+        Update("UPDATE `post` SET `reply_to`=? WHERE `id`=?", reply_to, id)
+      }
+    }
     var group_id int
     var group_nick string
     db.QueryRow("SELECT `group`.`id`,`group`.`nick` FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=? ", channel_id).Scan(&group_id,&group_nick)

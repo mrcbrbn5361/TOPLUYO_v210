@@ -20,7 +20,9 @@ type Struct_Model_Post struct {
   Nick                      string      `db:"nick" json:"nick"` 
   Image                     string      `db:"image" json:"image"`
   Badges                    string      `db:"badges" json:"badges"`
+  ReplyTo                   int         `db:"reply_to" json:"reply_to"`
   CreatedAt                 int         `db:"created_at" json:"created_at"`
+  Reactions                 map[string][]int `db:"-" json:"reactions"`
 }
 
 func Model_Post(post_id int, ) (*Struct_Model_Post) {
@@ -30,6 +32,7 @@ func Model_Post(post_id int, ) (*Struct_Model_Post) {
 "  `post`.`code` as 'code', "+
 "  `post`.`text` as 'text', "+
 "  `post`.`editor_user_id`, "+
+"  `post`.`reply_to`, "+
 "  `user`.`id`   as 'user_id', "+
 "  `user`.`nick` as 'nick',  "+
 "  `user`.`image` as 'image',  "+
@@ -42,6 +45,7 @@ func Model_Post(post_id int, ) (*Struct_Model_Post) {
     &s.Code,
     &s.Text,
     &s.EditorUserID,
+    &s.ReplyTo,
     &s.UserID,
     &s.Nick,
     &s.Image,
@@ -52,5 +56,6 @@ func Model_Post(post_id int, ) (*Struct_Model_Post) {
     if ( err != sql.ErrNoRows ) { log.Println("(Model_Post) #SQL:  ", err) }
     return nil
   }
+  s.Reactions = List_Post_Reactions(s.ID)
   return &s
 }

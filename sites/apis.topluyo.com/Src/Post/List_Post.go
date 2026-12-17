@@ -21,7 +21,9 @@ type Struct_List_Post struct {
   Nick                      string      `db:"nick" json:"nick"` 
   Image                     string      `db:"image" json:"image"`
   Badges                    string      `db:"badges" json:"badges"`
+  ReplyTo                   int         `db:"reply_to" json:"reply_to"`
   CreatedAt                 int         `db:"created_at" json:"created_at"`
+  Reactions                 map[string][]int `db:"-" json:"reactions"`
 }
 
 func List_Post(channel_id int, after int, before int, ) ([]Struct_List_Post) {
@@ -31,6 +33,7 @@ func List_Post(channel_id int, after int, before int, ) ([]Struct_List_Post) {
     "  `post`.`code` as 'code', " +
     "  `post`.`text` as 'text', " +
     "  `post`.`editor_user_id`, " +
+    "  `post`.`reply_to`, " +
     "  `user`.`id`   as 'user_id', " +
     "  `user`.`nick` as 'nick',  " +
     "  `user`.`image` as 'image',  " +
@@ -52,6 +55,7 @@ func List_Post(channel_id int, after int, before int, ) ([]Struct_List_Post) {
       &s.Code,
       &s.Text,
       &s.EditorUserID,
+      &s.ReplyTo,
       &s.UserID,
       &s.Nick,
       &s.Image,
@@ -60,5 +64,6 @@ func List_Post(channel_id int, after int, before int, ) ([]Struct_List_Post) {
     )
     if err == nil { l = append(l, s) }
   }
+  l = Attach_Post_Reactions(l)
   return l
 }

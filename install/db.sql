@@ -387,6 +387,7 @@ CREATE TABLE IF NOT EXISTS `post` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `hide` int(11) NOT NULL DEFAULT 0,
   `editor_user_id` int(11) NOT NULL DEFAULT 0,
+  `reply_to` int(11) NOT NULL DEFAULT 0,
   `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `channel_id` (`channel_id`),
@@ -407,6 +408,17 @@ CREATE TABLE IF NOT EXISTS `post_seen` (
   `channel_id` int(11) NOT NULL,
   `post_id` int(11) NOT NULL DEFAULT 0,
   UNIQUE KEY `user_id` (`user_id`,`channel_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `post_reaction` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `post_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `emoji` varchar(32) NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq` (`post_id`,`user_id`,`emoji`),
+  KEY `post_id` (`post_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `reset_password` (

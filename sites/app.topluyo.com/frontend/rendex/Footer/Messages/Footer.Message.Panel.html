@@ -15,6 +15,7 @@
     @foreach($_ ; $_id ; $preview)
       <div flex-x center down info gap 
         style="order:var(--order);"
+        user-id="{{$preview['user_id']}}"
         onclick="$Rendex['Footer.Message.Panel.Preview'].Show({{$preview['user_id']}})" 
         set-message-is-mine="$messages.{{$_id}}.message_is_mine"
         set-message-seen="$messages.{{$_id}}.message_seen"
@@ -66,11 +67,11 @@
       <textarea id="post-send-text-area" space 
           message-panel-text-input
           oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"
-          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}});$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your message...')}}"></textarea>
+          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your message...')}}"></textarea>
       <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}"></textarea>
       <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">
       <input id="message-send-image-input" style="display:none" type="text" name="image" value="">
-      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>
+      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>
     </div>
     <!--
     <div style="padding: .25em;gap: .25em;" flex-cx>
@@ -85,6 +86,7 @@
 <rendex Footer.Message.Panel.Messages.Item>
 $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("message-code")).users)
   <div message-direction="{{$_['source_user_id']==$Data['user'].id ? 'to' : 'me' }}"
+    message-user-id="{{ $_['source_user_id'] }}"
     message-time-diff="{{ TimeDiff($_['created_time']) }}"
     message-id="{{ $_['id'] }}"
   >
@@ -272,7 +274,6 @@ $Rendex['Footer.Message.Panel']["#Refresh"] = function(){
   $('[view="Footer.Message.Panel"]')?.remove()
   _=documenter.render($Rendex['Footer.Message.Panel']())
   $Rendex['Footer.Message.Panel'].Panel = _
-  Components.Book($("#button-message"),_)
 }
 documenter.on("ready",function(){
   $Rendex['Footer.Message.Panel']["#Refresh"]()
@@ -290,7 +291,7 @@ documenter.when("[Footer-Message-Panel-Preview]",function(el){
 })
 
 documenter.on("click","#button-message",function(){
-  $Rendex['Footer.Message.Panel.Preview'].Update()
+  App.Message.Show()
 })
 
 
@@ -316,6 +317,9 @@ $Base.on("$messages,$messages.*",function(){
 
 //@ Old Messages
 $Rendex['Footer.Message.Panel.Preview'].Show = function(id){
+  if(typeof App != "undefined" && App.Message && App.Message.isOpen()){
+    return App.Message.Open(id)
+  }
   $Base.define("messages.u"+id)
   if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+$Base.get("$messages.u"+id+".user_nick")+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+$Base.get("$messages.u"+id+".user_image")+"'>" + $Base.get("$messages.u"+id+".user_nick")+"</a>"
   
@@ -357,11 +361,13 @@ $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
   }
 */
 
-$Rendex['Footer.Message.Panel.Preview'].Send = function(id){
-  let message = $("[message-panel-text-input]").value.trim()
+$Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
+  let scope = (source && source.closest && source.closest('[footer-message-panel-messages]')) || document
+  let input = $("[message-panel-text-input]", scope) || $("[message-panel-text-input]")
+  let message = input.value.trim()
 
-  let imageInput = $("#message-send-image-input")
-  if(imageInput.value.trim()!=""){
+  let imageInput = $("#message-send-image-input", scope)
+  if(imageInput && imageInput.value.trim()!=""){
     message = imageInput.value.trim() + "\n" + message
     imageInput.value=""
     imageInput.prev.src=Components.Image_empty
@@ -370,9 +376,9 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id){
   if(message==""){
     return documenter.alert.error(Lang('message can not be empty'))
   }
-  $("[message-panel-text-input]").value = ""
-  $("[message-seen]").attr("message-seen",0)
-  Button.loading($("[message-panel-send-button]"))
+  input.value = ""
+  $$("[message-seen]", scope).forEach(e=>e.attr("message-seen",0))
+  Button.loading($("[message-panel-send-button]", scope))
   Route.api({api:"/!api/message/send",data:{
     "user_id": id,
     "message": message
@@ -381,7 +387,7 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id){
       documenter.alert.status(e)
     }
   }).finally(e=>{
-    Button.success($("[message-panel-send-button]"))
+    Button.success($("[message-panel-send-button]", scope))
   })
 }
 

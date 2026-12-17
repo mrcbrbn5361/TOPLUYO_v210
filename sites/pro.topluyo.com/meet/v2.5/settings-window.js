@@ -166,14 +166,14 @@ input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; /* Override default look */
   appearance: none;
   margin-top: -4px; /* Centers thumb on the track */
-  background-color: #de11ba;
+  background-color: #F2B233;
   border-radius: 0.5rem;
   height: 1rem;
   width: 1rem;
 }
 
 input[type="range"]:focus::-webkit-slider-thumb {
-  x-outline: 3px solid #de11ba;
+  x-outline: 3px solid #F2B233;
   x-outline-offset: 0.05rem;
 }
 
@@ -187,7 +187,7 @@ input[type="range"]::-moz-range-track {
 
 /* slider thumb */
 input[type="range"]::-moz-range-thumb {
-  background-color: #de11ba;
+  background-color: #F2B233;
   border: none; /*Removes extra border that FF applies*/
   border-radius: 0.5rem;
   height: 1rem;
@@ -195,7 +195,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 input[type="range"]:focus::-moz-range-thumb{
-  x-outline: 3px solid #de11ba;
+  x-outline: 3px solid #F2B233;
   x-outline-offset: 0.05rem;
 }
       </style>

@@ -1,5 +1,9 @@
 <div id="user-profile-book" padding>
   <div book flex-y style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">
+    <div user-profile-actions></div>
+
+    <div class="context-menu-separator"></div>
+
     <div padding flex-x center gap>
       <img src="/_turbo.png" style="width: 1.5em;"/>
       <div style="font-weight:bold;" $html="user.turbo">•••</div>
@@ -10,10 +14,6 @@
       {{ Lang('get turbo') }}
     </a>
 
-    <a onclick="Components.Book.hide()" $href="user.address" in-content flex-x center gap hover padding>
-      <div documenter-icon="profile"></div>
-      {{ Lang('my profile') }}
-    </a>
     <div out-content flex-x center gap hover padding onclick="
       Components.Book.hide()
       Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})
@@ -32,7 +32,6 @@
       </div>
       {{Lang('change theme')}}
     </div>
-    
 
     <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Profile'](),button:false})">
       <div documenter-icon="settings"></div> 

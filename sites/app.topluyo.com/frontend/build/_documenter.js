@@ -305,10 +305,15 @@
       margin:auto;
       padding-top:var(--header-height,50px);
       line-height:1.5;
-      --front:#222;
-      --back:#F8F8F8;
-      --primary:#17E;
-      --primary-text:#FFF;
+      --front:#1A1815;
+      --back:#F6F3EC;
+      --primary:#F2B233;
+      --primary-text:#1A1508;
+      --accent:#F2B233;
+      --surface-1:#FFFFFF;
+      --surface-2:#FBF9F4;
+      --surface-3:#F1EDE4;
+      --border:rgba(26,24,21,.10);
       --light: #8882;
       --light: color-mix(in srgb, var(--back) 85%, var(--front));
       --menu-width: 260px;
@@ -317,13 +322,21 @@
       background:var(--back);
     }
     body.theme-dark{
-      --front:#FFF;
-      --back:#181818;
+      --front:#F4F1EA;
+      --back:#131210;
+      --surface-1:#1A1815;
+      --surface-2:#211E1A;
+      --surface-3:#2A2621;
+      --border:rgba(244,240,230,.09);
       color-scheme: dark;
     }
     body.theme-light{
-      --front:#222;
-      --back:#F8F8F8;
+      --front:#1A1815;
+      --back:#F6F3EC;
+      --surface-1:#FFFFFF;
+      --surface-2:#FBF9F4;
+      --surface-3:#F1EDE4;
+      --border:rgba(26,24,21,.10);
     }
     content{
       display:block;
@@ -368,11 +381,11 @@
       align-items: center;
     }
     [button],.button,button{
-      border-radius: 20px;
+      border-radius: 10px;
       padding: 6px 16px;
       text-decoration: none;
       background: var(--primary);
-      color: white;
+      color: var(--primary-text, #1A1508);
       display: inline-block;
       font-size: 16px;
       font-weight: bold;
@@ -614,10 +627,14 @@
     [tooltip-left-end]:hover:after {
       content: '';
       position: absolute;
-      background-color: #333;
+      background: color-mix(in srgb, var(--surface-3, #2A2A33) 94%, transparent);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px #0005, inset 0 0 0 1px #FFFFFF14;
       color: #fff;
       padding: 5px 10px;
-      border-radius: 5px;
+      border-radius: 8px;
+      font-weight: 600;
       white-space: nowrap;
       z-index: 1;
       opacity: 0;
@@ -668,7 +685,7 @@
       left: 100%;
       top: 50%;
       transform: translateY(-50%);
-      border-right-color: #333;
+      border-right-color: var(--surface-3, #2A2A33);
       animation: tooltip-right 0.3s ease forwards;
     }
 
@@ -693,7 +710,7 @@
       left: 50%;
       top: 100%;
       transform: translateX(-50%);
-      border-bottom-color: #333;
+      border-bottom-color: var(--surface-3, #2A2A33);
       animation: tooltip-fade 0.3s ease forwards;
       z-index: 2;
     }
@@ -702,7 +719,7 @@
       left: 50%;
       top: 100%;
       transform: translateX(-50%);
-      border-bottom-color: #333;
+      border-bottom-color: var(--surface-3, #2A2A33);
       animation: tooltip-bottom 0.3s ease forwards;
       z-index: 2;
     }
@@ -720,7 +737,7 @@
       left: 50%;
       bottom: 100%;
       transform: translateX(-50%);
-      border-top-color: #333;
+      border-top-color: var(--surface-3, #2A2A33);
       animation: tooltip-top 0.3s ease forwards;
       z-index: 2;
     }
@@ -736,7 +753,7 @@
       left: 50%;
       bottom: 100%;
       transform: translateX(-50%);
-      border-top-color: #333;
+      border-top-color: var(--surface-3, #2A2A33);
       z-index: 2;
       opacity: 1;
     }
@@ -753,7 +770,7 @@
       left: 50%;
       bottom: 100%;
       transform: translateX(-50%);
-      border-top-color: #333;
+      border-top-color: var(--surface-3, #2A2A33);
       z-index: 2;
       opacity: 1;
     }
@@ -774,7 +791,7 @@
       right: 100%;
       top: 50%;
       transform: translateY(-50%);
-      border-left-color: #333;
+      border-left-color: var(--surface-3, #2A2A33);
       animation: tooltip-left 0.3s ease forwards;
       z-index: 2;
     }
@@ -958,7 +975,7 @@
       transition:all .3s;
     }
     input[switch]:checked:before{
-      background:#17F;
+      background:var(--primary, #F2B233);
     }
     input[switch]:after{
       content:attr(switch);
@@ -1864,7 +1881,7 @@ body{
       progressElement.style.width= percent + "%"
       progressElement.className = ""
     }
-    progressElement.style.background = "var(--primary, #17E)"
+    progressElement.style.background = "var(--primary, #F2B233)"
     progressElement.style.opacity = "1"
   }
 
@@ -2702,7 +2719,7 @@ body{
         width:100%;
       }
       iframe:focus,iframe.focus{
-        border:2px solid #17E;
+        border:2px solid var(--primary, #F2B233);
       }
     </style>
     <toolbar style="display: flex;align-items: center;margin-bottom:2px;gap:2px;padding:2px 0;">
@@ -2777,7 +2794,7 @@ body{
             el.value = textEditor.innerDocument.queryCommandValue( "formatBlock" ) || "p"
           }
           if(textEditor.innerDocument.queryCommandState(el.getAttribute("command"))){
-            el.style.backgroundColor = "#17E";
+            el.style.backgroundColor = "var(--primary, #F2B233)";
             el.style.color = "#FFF";
           }else{
             el.style.backgroundColor = null;

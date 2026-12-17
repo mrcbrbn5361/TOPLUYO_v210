@@ -8,6 +8,10 @@
       Route.go('/'+response.data)
       Route.api({'api': '/!api/group/list','idfy':'mygroups'})
     }
+    if(response.status=='error' && response.message=='user not found'){
+      Components.Question.hide();
+      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})
+    }
   " 
 >
   <style>
@@ -19,7 +23,6 @@
     }
 
   </style>
-  <input type="number" name="ref" value="{{ localStorage.getItem('ref') }}" style="display:none">
   <div input-placeholder>
     <label aria-label="{{ Lang('group name') }}">
       <input name="name" placeholder="{{ Lang('group name') }}">

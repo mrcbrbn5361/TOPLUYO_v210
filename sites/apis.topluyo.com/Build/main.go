@@ -83,7 +83,7 @@ func main() {
 	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
 	db, err = sql.Open(
 		"mysql",
-		"master:master@unix(/run/mysqld/mysqld.sock)/db?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
 	)
 
 	db.SetMaxOpenConns(50)
@@ -92,7 +92,7 @@ func main() {
 
 	dblog, _ = sql.Open(
 		"mysql",
-		"master:master@unix(/run/mysqld/mysqld.sock)/log?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/log?parseTime=true",
 	)
 	dblog.SetMaxOpenConns(50)
 	dblog.SetMaxIdleConns(50)
@@ -100,7 +100,7 @@ func main() {
 
 	dbPark, _ = sql.Open(
 		"mysql",
-		"master:master@unix(/run/mysqld/mysqld.sock)/park?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/park?parseTime=true",
 	)
 	dbPark.SetMaxOpenConns(50)
 	dbPark.SetMaxIdleConns(50)
@@ -136,6 +136,15 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Abuse_Market(r, request))
+	})
+	mux.HandleFunc("/!api/abuse/post", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Abuse_Post(r, request))
 	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -947,6 +956,15 @@ func main() {
 		}
 		AnswerResponse(w, Route_Post_List(r, request))
 	})
+	mux.HandleFunc("/!api/post/reaction/set", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Post_Reaction_Set(r, request))
+	})
 	mux.HandleFunc("/!api/post/set", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1337,6 +1355,8 @@ func main() {
 			if 0 == 1 {
 			} else if req.API == "/!api/abuse/market" {
 				response[index] = Route_Abuse_Market(r, req.Data)
+			} else if req.API == "/!api/abuse/post" {
+				response[index] = Route_Abuse_Post(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {
@@ -1517,6 +1537,8 @@ func main() {
 				response[index] = Route_Post_Get(r, req.Data)
 			} else if req.API == "/!api/post/list" {
 				response[index] = Route_Post_List(r, req.Data)
+			} else if req.API == "/!api/post/reaction/set" {
+				response[index] = Route_Post_Reaction_Set(r, req.Data)
 			} else if req.API == "/!api/post/set" {
 				response[index] = Route_Post_Set(r, req.Data)
 			} else if req.API == "/!api/public/search" {
@@ -1713,6 +1735,25 @@ func Route_Abuse_Market(r *http.Request, param map[string]interface{}) Response 
 	Type := "market_app"
 	reason_text := String(param, "reason_text")
 	id := Add_Abuse(Type, app_id, user_id, reason_text)
+	return Success(id)
+}
+
+// # Abuse/Route_Abuse_Post
+func Route_Abuse_Post(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+	post_id := Int(param, "post_id")
+	if post_id < 1 {
+		return Error(nil, "post not found")
+	}
+	if !Limiter("abuse/post", user_id, 5, 60*60) {
+		return Error(nil, "rate limit error")
+	}
+	Type := "post"
+	reason_text := String(param, "reason_text")
+	id := Add_Abuse(Type, post_id, user_id, reason_text)
 	return Success(id)
 }
 
@@ -7616,15 +7657,17 @@ func Mention(user_id int, group_id int, group_nick string, channel_id int, post_
 
 // # Post/List_Post
 type Struct_List_Post struct {
-	ID           int    `db:"id" json:"id"`
-	Code         string `db:"code" json:"code"`
-	Text         string `db:"text" json:"text"`
-	EditorUserID int    `db:"editor_user_id" json:"editor_user_id"`
-	UserID       int    `db:"user_id" json:"user_id"`
-	Nick         string `db:"nick" json:"nick"`
-	Image        string `db:"image" json:"image"`
-	Badges       string `db:"badges" json:"badges"`
-	CreatedAt    int    `db:"created_at" json:"created_at"`
+	ID           int              `db:"id" json:"id"`
+	Code         string           `db:"code" json:"code"`
+	Text         string           `db:"text" json:"text"`
+	EditorUserID int              `db:"editor_user_id" json:"editor_user_id"`
+	UserID       int              `db:"user_id" json:"user_id"`
+	Nick         string           `db:"nick" json:"nick"`
+	Image        string           `db:"image" json:"image"`
+	Badges       string           `db:"badges" json:"badges"`
+	ReplyTo      int              `db:"reply_to" json:"reply_to"`
+	CreatedAt    int              `db:"created_at" json:"created_at"`
+	Reactions    map[string][]int `db:"-" json:"reactions"`
 }
 
 func List_Post(channel_id int, after int, before int) []Struct_List_Post {
@@ -7634,6 +7677,7 @@ func List_Post(channel_id int, after int, before int) []Struct_List_Post {
 		"  `post`.`code` as 'code', " +
 		"  `post`.`text` as 'text', " +
 		"  `post`.`editor_user_id`, " +
+		"  `post`.`reply_to`, " +
 		"  `user`.`id`   as 'user_id', " +
 		"  `user`.`nick` as 'nick',  " +
 		"  `user`.`image` as 'image',  " +
@@ -7655,6 +7699,7 @@ func List_Post(channel_id int, after int, before int) []Struct_List_Post {
 			&s.Code,
 			&s.Text,
 			&s.EditorUserID,
+			&s.ReplyTo,
 			&s.UserID,
 			&s.Nick,
 			&s.Image,
@@ -7665,20 +7710,23 @@ func List_Post(channel_id int, after int, before int) []Struct_List_Post {
 			l = append(l, s)
 		}
 	}
+	l = Attach_Post_Reactions(l)
 	return l
 }
 
 // # Post/Model_Post
 type Struct_Model_Post struct {
-	ID           int    `db:"id" json:"id"`
-	Code         string `db:"code" json:"code"`
-	Text         string `db:"text" json:"text"`
-	EditorUserID int    `db:"editor_user_id" json:"editor_user_id"`
-	UserID       int    `db:"user_id" json:"user_id"`
-	Nick         string `db:"nick" json:"nick"`
-	Image        string `db:"image" json:"image"`
-	Badges       string `db:"badges" json:"badges"`
-	CreatedAt    int    `db:"created_at" json:"created_at"`
+	ID           int              `db:"id" json:"id"`
+	Code         string           `db:"code" json:"code"`
+	Text         string           `db:"text" json:"text"`
+	EditorUserID int              `db:"editor_user_id" json:"editor_user_id"`
+	UserID       int              `db:"user_id" json:"user_id"`
+	Nick         string           `db:"nick" json:"nick"`
+	Image        string           `db:"image" json:"image"`
+	Badges       string           `db:"badges" json:"badges"`
+	ReplyTo      int              `db:"reply_to" json:"reply_to"`
+	CreatedAt    int              `db:"created_at" json:"created_at"`
+	Reactions    map[string][]int `db:"-" json:"reactions"`
 }
 
 func Model_Post(post_id int) *Struct_Model_Post {
@@ -7688,6 +7736,7 @@ func Model_Post(post_id int) *Struct_Model_Post {
 		"  `post`.`code` as 'code', " +
 		"  `post`.`text` as 'text', " +
 		"  `post`.`editor_user_id`, " +
+		"  `post`.`reply_to`, " +
 		"  `user`.`id`   as 'user_id', " +
 		"  `user`.`nick` as 'nick',  " +
 		"  `user`.`image` as 'image',  " +
@@ -7700,6 +7749,7 @@ func Model_Post(post_id int) *Struct_Model_Post {
 		&s.Code,
 		&s.Text,
 		&s.EditorUserID,
+		&s.ReplyTo,
 		&s.UserID,
 		&s.Nick,
 		&s.Image,
@@ -7712,7 +7762,56 @@ func Model_Post(post_id int) *Struct_Model_Post {
 		}
 		return nil
 	}
+	s.Reactions = List_Post_Reactions(s.ID)
 	return &s
+}
+
+// # Post/List_Post_Reactions
+func List_Post_Reactions(post_id int) map[string][]int {
+	reactions := map[string][]int{}
+	rows, err := db.Query("SELECT emoji, user_id FROM post_reaction WHERE post_id=? ORDER BY id", post_id)
+	if err != nil {
+		log.Println("(List_Post_Reactions) #SQL:  ", err)
+		return reactions
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var emoji string
+		var user_id int
+		if err := rows.Scan(&emoji, &user_id); err == nil {
+			reactions[emoji] = append(reactions[emoji], user_id)
+		}
+	}
+	return reactions
+}
+
+func Attach_Post_Reactions(l []Struct_List_Post) []Struct_List_Post {
+	index := map[int]int{}
+	ids := []string{}
+	for i, post := range l {
+		l[i].Reactions = map[string][]int{}
+		index[post.ID] = i
+		ids = append(ids, ToString(post.ID))
+	}
+	if len(ids) == 0 {
+		return l
+	}
+	rows, err := db.Query("SELECT post_id, emoji, user_id FROM post_reaction WHERE post_id IN (" + strings.Join(ids, ",") + ") ORDER BY id")
+	if err != nil {
+		log.Println("(Attach_Post_Reactions) #SQL:  ", err)
+		return l
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var post_id, user_id int
+		var emoji string
+		if err := rows.Scan(&post_id, &emoji, &user_id); err == nil {
+			if i, ok := index[post_id]; ok {
+				l[i].Reactions[emoji] = append(l[i].Reactions[emoji], user_id)
+			}
+		}
+	}
+	return l
 }
 
 // # Post/Route_Post_Add
@@ -7733,6 +7832,7 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "text can not be empty")
 	}
 	code := String(param, "code")
+	reply_to := Int(param, "reply_to")
 
 	access := Func_Permission_Channel(channel_id, user_id)
 	if access&2 == 0 {
@@ -7741,6 +7841,12 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 
 	id := Add_Post(code, text, user_id, channel_id, 0)
 	if id != 0 {
+		if reply_to > 0 {
+			replied := SelectInt("SELECT `id` FROM `post` WHERE `id`=? AND `channel_id`=? LIMIT 1", reply_to, channel_id)
+			if replied > 0 {
+				Update("UPDATE `post` SET `reply_to`=? WHERE `id`=?", reply_to, id)
+			}
+		}
 		var group_id int
 		var group_nick string
 		db.QueryRow("SELECT `group`.`id`,`group`.`nick` FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=? ", channel_id).Scan(&group_id, &group_nick)
@@ -7925,6 +8031,43 @@ func Route_Post_Set(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "permission denied")
 	}
 	return Error(nil, "unknown problem")
+}
+
+// # Post/Route_Post_Reaction_Set
+func Route_Post_Reaction_Set(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not found")
+	}
+	post_id := Int(param, "post_id")
+	emoji := String(param, "emoji")
+	if post_id < 1 || emoji == "" {
+		return Error(nil, "invalid parameters")
+	}
+	if len([]rune(emoji)) > 8 {
+		return Error(nil, "invalid emoji")
+	}
+	var channel_id int
+	db.QueryRow("SELECT `channel_id` FROM `post` WHERE `id`=? LIMIT 1", post_id).Scan(&channel_id)
+	if channel_id < 1 {
+		return Error(nil, "post not found")
+	}
+	access := Func_Permission_Channel(channel_id, user_id)
+	if access&1 == 0 {
+		return Error(nil, "permission denied")
+	}
+	exists := SelectInt("SELECT `id` FROM `post_reaction` WHERE `post_id`=? AND `user_id`=? AND `emoji`=? LIMIT 1", post_id, user_id, emoji)
+	if exists > 0 {
+		Update("DELETE FROM `post_reaction` WHERE `id`=?", exists)
+	} else {
+		if !Limiter("post/reaction", user_id, 30, 60) {
+			return Error(nil, "rate limit error")
+		}
+		Insert("INSERT INTO `post_reaction` (`post_id`,`user_id`,`emoji`) VALUES (?,?,?)", post_id, user_id, emoji)
+	}
+	reactions := List_Post_Reactions(post_id)
+	go Signal(0, channel_id, 0, ">$post."+ToString(channel_id)+"."+ToString(post_id)+".reactions "+ToJson(reactions))
+	return Success(reactions)
 }
 
 // # Public/List_SearchUser
@@ -9618,7 +9761,6 @@ func Route_User_Login(r *http.Request, param map[string]interface{}) Response {
 	email := NormalizeEmail(String(param, "email"))
 	pass := String(param, "pass")
 	hash := hash_user_pass(pass)
-	write(email, pass, hash)
 	if Limiter("user/login/"+email, 0, 5, 600) && Limiter("user/login", Func_User_ID(r), 2, 10) && Limiter("user/login", Func_User_ID(r), 10, 600) {
 		var id int
 		var blocked int
@@ -9885,10 +10027,21 @@ func Route_User_Register(r *http.Request, param map[string]interface{}) Response
 	}
 
 	ref := Int(param, "ref")
-	nick := "u" + random_hex(16)
+	nick := strings.TrimSpace(String(param, "nick"))
+	if nick != "" {
+		nick = Nickify(nick)
+		if SelectInt("SELECT COUNT(*) FROM `user` WHERE `nick`=?", nick) > 0 {
+			return Error(nick, "nick name already taken from another user")
+		}
+	} else {
+		nick = "u" + random_hex(16)
+	}
 	email_verify_code := "verify" + random_hex(32)
 	user_pass := hash_user_pass(password)
-	name := RandomUsername()
+	name := strings.TrimSpace(String(param, "name"))
+	if name == "" {
+		name = RandomUsername()
+	}
 
 	id := Insert("INSERT INTO `user` (`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?)",
 		nick, name, email, user_pass, email_verify_code, ref, ip)

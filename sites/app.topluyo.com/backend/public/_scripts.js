@@ -720,7 +720,7 @@ Route.route = function(url=location){
 
     //@ TO DOWN
     $Base.set("#header.image","/_logo.svg")
-    $Base.set("#header.name","Topluyo")
+    $Base.set("#header.name","Engelsiz Meydan")
     Route.onlineWS.send("0,0")
   }else{
     if(group.startsWith("@")){
@@ -813,7 +813,11 @@ Route.view = function(hardReset=false){
         formData.append('access', parsed.access);
         fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
           .then(response => response.json())
-          .then(data => {console.log("Success:", data);});
+          .then(data => {
+            console.log("Success:", data);
+            history.replaceState(null, '', '/');
+            location.reload();
+          });
         
       }else{
         console.log("#ACTION",parsed)
@@ -910,7 +914,7 @@ Route.header = function(group){
   if(group==null){
     $Base.set("#header",{
       image:"/_logo.svg",
-      name:"Topluyo"
+      name:"Engelsiz Meydan"
     })
   }else{
     $Base.set("#header",{
@@ -962,7 +966,7 @@ documenter.on("ready",function(e){
     }else{
       $Base.set("#header",{
         image:"/_logo.svg",
-        name:"Topluyo"
+        name:"Engelsiz Meydan"
       })
     }
   },1000)
@@ -1375,6 +1379,18 @@ documenter.on("click","[event='group/join']",function(){
     }
     documenter.alert.status(e)
   }))
+})
+
+documenter.on("click","[event='group/new']",function(){
+  if($Base.get("user")==null){
+    Components.Question({
+      title:Lang("register"),
+      text:$Rendex['Login'](),
+      button:false
+    })
+    return
+  }
+  Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})
 })
 
 documenter.on("click","[event='group/leave']",function(){
@@ -3000,13 +3016,13 @@ documenter.when("[countdown-second]",function(el){
 ;// /web/sites/app.topluyo.com/frontend/rendex/!/icons.js
 documenter.icons["email"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm640-480L501-453q-5 3-10.5 4.5T480-447q-5 0-10.5-1.5T459-453L160-640v400h640v-400ZM480-520l320-200H160l320 200ZM160-640v10-59 1-32 32-.5 58.5-10 400-400Z"/></svg>`
 documenter.icons["call"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13 22.5l26 140q2 16-1 27t-11 19l-97 98q20 37 47.5 71.5T387-386q31 31 65 57.5t72 48.5l94-94q9-9 23.5-13.5T670-390l138 28q14 4 23 14.5t9 23.5v162q0 18-12 30t-30 12ZM241-600l66-66-17-94h-89q5 41 14 81t26 79Zm358 358q39 17 79.5 27t81.5 13v-88l-94-19-67 67ZM241-600Zm358 358Z"></path></svg>'
-documenter.icons["call-reject"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#de11ba"><path d="M792-52 570-274q-89 72-193.5 113T162-120q-24 0-33-12t-9-30v-162q0-14 9-24.5t23-13.5l138-28q11-2 27.5 3t24.5 13l94 94q18-11 39-25t37-27L56-788l56-56 736 736-56 56ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm322-144-56-56q15-17 30.5-39t24.5-41l-97-98q-8-8-11-22.5t-1-23.5l26-140q3-14 13.5-23t24.5-9h162q18 0 30 12t12 30q0 110-42 214.5T682-388Zm36-212q17-39 26-79t14-81h-88l-18 94 66 66Zm0 0ZM360-244Z"/></svg>'
-documenter.icons["block"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#de11ba"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z"/></svg>'
-documenter.icons["user"] = documenter.icons["profile"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#de11ba"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>'
+documenter.icons["call-reject"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F2B233"><path d="M792-52 570-274q-89 72-193.5 113T162-120q-24 0-33-12t-9-30v-162q0-14 9-24.5t23-13.5l138-28q11-2 27.5 3t24.5 13l94 94q18-11 39-25t37-27L56-788l56-56 736 736-56 56ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm322-144-56-56q15-17 30.5-39t24.5-41l-97-98q-8-8-11-22.5t-1-23.5l26-140q3-14 13.5-23t24.5-9h162q18 0 30 12t12 30q0 110-42 214.5T682-388Zm36-212q17-39 26-79t14-81h-88l-18 94 66 66Zm0 0ZM360-244Z"/></svg>'
+documenter.icons["block"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F2B233"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z"/></svg>'
+documenter.icons["user"] = documenter.icons["profile"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F2B233"><path d="M480-480q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM160-160v-112q0-34 17.5-62.5T224-378q62-31 126-46.5T480-440q66 0 130 15.5T736-378q29 15 46.5 43.5T800-272v112H160Zm80-80h480v-32q0-11-5.5-20T700-306q-54-27-109-40.5T480-360q-56 0-111 13.5T260-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T560-640q0-33-23.5-56.5T480-720q-33 0-56.5 23.5T400-640q0 33 23.5 56.5T480-560Zm0-80Zm0 400Z"/></svg>'
 documenter.icons["settings"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="M433-80q-27 0-46.5-18T363-142l-9-66q-13-5-24.5-12T307-235l-62 26q-25 11-50 2t-39-32l-47-82q-14-23-8-49t27-43l53-40q-1-7-1-13.5v-27q0-6.5 1-13.5l-53-40q-21-17-27-43t8-49l47-82q14-23 39-32t50 2l62 26q11-8 23-15t24-12l9-66q4-26 23.5-44t46.5-18h94q27 0 46.5 18t23.5 44l9 66q13 5 24.5 12t22.5 15l62-26q25-11 50-2t39 32l47 82q14 23 8 49t-27 43l-53 40q1 7 1 13.5v27q0 6.5-2 13.5l53 40q21 17 27 43t-8 49l-48 82q-14 23-39 32t-50-2l-60-26q-11 8-23 15t-24 12l-9 66q-4 26-23.5 44T527-80h-94Zm7-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg>'
 documenter.icons["close"] = documenter.icons["times"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/></svg>`
-documenter.icons["refresh"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#de11ba"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>'
-documenter.icons["stream"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#de11ba"><path d="m380-340 280-180-280-180v360Zm-60 220v-80H160q-33 0-56.5-23.5T80-280v-480q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v480q0 33-23.5 56.5T800-200H640v80H320ZM160-280h640v-480H160v480Zm0 0v-480 480Z"/></svg>'
+documenter.icons["refresh"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F2B233"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>'
+documenter.icons["stream"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F2B233"><path d="m380-340 280-180-280-180v360Zm-60 220v-80H160q-33 0-56.5-23.5T80-280v-480q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v480q0 33-23.5 56.5T800-200H640v80H320ZM160-280h640v-480H160v480Zm0 0v-480 480Z"/></svg>'
 documenter.icons["qr"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M120-560v-240q0-17 11.5-28.5T160-840h240q17 0 28.5 11.5T440-800v240q0 17-11.5 28.5T400-520H160q-17 0-28.5-11.5T120-560Zm80-40h160v-160H200v160Zm-80 440v-240q0-17 11.5-28.5T160-440h240q17 0 28.5 11.5T440-400v240q0 17-11.5 28.5T400-120H160q-17 0-28.5-11.5T120-160Zm80-40h160v-160H200v160Zm320-360v-240q0-17 11.5-28.5T560-840h240q17 0 28.5 11.5T840-800v240q0 17-11.5 28.5T800-520H560q-17 0-28.5-11.5T520-560Zm80-40h160v-160H600v160Zm160 480v-80h80v80h-80ZM520-360v-80h80v80h-80Zm80 80v-80h80v80h-80Zm-80 80v-80h80v80h-80Zm80 80v-80h80v80h-80Zm80-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm80 80v-80h80v80h-80Z"/></svg>`
 documenter.icons["person-add"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M720-520h-80q-17 0-28.5-11.5T600-560q0-17 11.5-28.5T640-600h80v-80q0-17 11.5-28.5T760-720q17 0 28.5 11.5T800-680v80h80q17 0 28.5 11.5T920-560q0 17-11.5 28.5T880-520h-80v80q0 17-11.5 28.5T760-400q-17 0-28.5-11.5T720-440v-80Zm-360 40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-240v-32q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240Zm80 0h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z"/></svg>`
 documenter.icons["person-cancel"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="m780-523-56 55q-11 11-27.5 11.5T668-468q-11-11-11-28t11-28l55-56-55-55q-11-11-11-27.5t11-28.5q12-12 28.5-12t28.5 12l55 55 55-56q11-12 27.5-12t28.5 12q12 12 12 28.5T891-635l-55 55 56 56q12 12 11.5 28T891-468q-12 11-28 11.5T835-468l-55-55Zm-420 43q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-240v-32q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240Zm80 0h480v-32q0-11-5.5-20T580-306q-54-27-109-40.5T360-360q-56 0-111 13.5T140-306q-9 5-14.5 14t-5.5 20v32Zm240-320q33 0 56.5-23.5T440-640q0-33-23.5-56.5T360-720q-33 0-56.5 23.5T280-640q0 33 23.5 56.5T360-560Zm0-80Zm0 400Z"/></svg>`
@@ -3083,7 +3099,7 @@ documenter.icons["business"] = documenter.icons["service"] = `<svg xmlns="http:/
 documenter.icons["demo"] = `<svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 -960 960 960" width="1em" fill="currentColor"><path d="m480-400-80-80 80-80 80 80-80 80Zm-85-235L295-735l185-185 185 185-100 100-85-85-85 85ZM225-295 40-480l185-185 100 100-85 85 85 85-100 100Zm510 0L635-395l85-85-85-85 100-100 185 185-185 185ZM480-40 295-225l100-100 85 85 85-85 100 100L480-40Z"></path></svg>`
 documenter.icons["theme"] = `<svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 -960 960 960" width="1em" fill="currentColor"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 32.5-156t88-127Q256-817 330-848.5T488-880q80 0 151 27.5t124.5 76q53.5 48.5 85 115T880-518q0 115-70 176.5T640-280h-74q-9 0-12.5 5t-3.5 11q0 12 15 34.5t15 51.5q0 50-27.5 74T480-80Zm0-400Zm-220 40q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120-160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm200 0q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17Zm120 160q26 0 43-17t17-43q0-26-17-43t-43-17q-26 0-43 17t-17 43q0 26 17 43t43 17ZM480-160q9 0 14.5-5t5.5-13q0-14-15-33t-15-57q0-42 29-67t71-25h70q66 0 113-38.5T800-518q0-121-92.5-201.5T488-800q-136 0-232 93t-96 227q0 133 93.5 226.5T480-160Z"></path></svg>`
 documenter.icons["bot"] = `<svg xmlns="http://www.w3.org/2000/svg" height="1em" viewBox="0 -960 960 960" width="1em" fill="currentColor"><path d="M160-120v-200q0-33 23.5-56.5T240-400h480q33 0 56.5 23.5T800-320v200H160Zm200-320q-83 0-141.5-58.5T160-640q0-83 58.5-141.5T360-840h240q83 0 141.5 58.5T800-640q0 83-58.5 141.5T600-440H360ZM240-200h480v-120H240v120Zm120-320h240q50 0 85-35t35-85q0-50-35-85t-85-35H360q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0-80q17 0 28.5-11.5T400-640q0-17-11.5-28.5T360-680q-17 0-28.5 11.5T320-640q0 17 11.5 28.5T360-600Zm240 0q17 0 28.5-11.5T640-640q0-17-11.5-28.5T600-680q-17 0-28.5 11.5T560-640q0 17 11.5 28.5T600-600ZM480-200Zm0-440Z"></path></svg>`
-documenter.icons["market"] = documenter.icons["all apps"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="wxth: 100%;height:100%"><path fill="#DE11BA" d="M96.96 501.84q-14.688 0-25.704-11.016t-11.016-25.704v-318.24q0-14.688 11.016-25.704t25.704-11.016h67.32v-6.12q0-38.556 26.622-65.178T256.08 12.24q38.556 0 65.178 26.622T347.88 104.04v6.12h67.32q14.688 0 25.704 11.016t11.016 25.704v318.24q0 14.688-11.016 25.704t-25.704 11.016H96.96Zm0-36.72h318.24v-318.24H347.88v55.08q0 7.803-5.3122 13.0784-5.306 5.2816-13.158 5.2816-7.8458 0-13.0478-5.2816-5.202-5.2754-5.202-13.0784v-55.08H201v55.08q0 7.803-5.3122 13.0784-5.306 5.2816-13.158 5.2816-7.8458 0-13.0478-5.2816-5.202-5.2754-5.202-13.0784v-55.08H96.96v318.24Zm104.04-354.96h110.16v-6.12q0-23.256-15.912-39.168t-39.168-15.912q-23.256 0-39.168 15.912t-15.912 39.168v6.12ZM96.96 465.12v-318.24 318.24Z"></path><rect fill="#DE11BA" x="91" y="140" width="331" height="355"></rect>  <path x="left-eye-up"   class="eye" d="M219.2 239l0-54.4M219.2 239l0 54.4M292.8 239l0-54.4M292.8 239l0 54.4M255.432 426.1396C272.6184 426.1396 285.9509 421.8839 291.0845 419.9644 331.0075 405.01 358.8852 364.3132 362.1142 316.288M256.4885 426.1396C239.3021 426.1396 225.9696 421.8839 220.836 419.9644 180.913 405.01 153.0353 364.3132 149.8063 316.288"stroke-width="24" stroke-linecap="round" stroke="#FFFFFF" fill="transparent"></path></svg>`
+documenter.icons["market"] = documenter.icons["all apps"] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" style="wxth: 100%;height:100%"><path fill="#F2B233" d="M96.96 501.84q-14.688 0-25.704-11.016t-11.016-25.704v-318.24q0-14.688 11.016-25.704t25.704-11.016h67.32v-6.12q0-38.556 26.622-65.178T256.08 12.24q38.556 0 65.178 26.622T347.88 104.04v6.12h67.32q14.688 0 25.704 11.016t11.016 25.704v318.24q0 14.688-11.016 25.704t-25.704 11.016H96.96Zm0-36.72h318.24v-318.24H347.88v55.08q0 7.803-5.3122 13.0784-5.306 5.2816-13.158 5.2816-7.8458 0-13.0478-5.2816-5.202-5.2754-5.202-13.0784v-55.08H201v55.08q0 7.803-5.3122 13.0784-5.306 5.2816-13.158 5.2816-7.8458 0-13.0478-5.2816-5.202-5.2754-5.202-13.0784v-55.08H96.96v318.24Zm104.04-354.96h110.16v-6.12q0-23.256-15.912-39.168t-39.168-15.912q-23.256 0-39.168 15.912t-15.912 39.168v6.12ZM96.96 465.12v-318.24 318.24Z"></path><rect fill="#F2B233" x="91" y="140" width="331" height="355"></rect>    <circle cx="219" cy="239" r="16" fill="#1A1508"></circle><circle cx="293" cy="239" r="16" fill="#1A1508"></circle><path d="M191 318 Q256 382 321 318" stroke="#1A1508" stroke-width="20" stroke-linecap="round" fill="none"></path></svg>`
 documenter.icons["friendship"] = documenter.icons["person-add"]
 documenter.icons["tools"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#888"><path d="m358.15-505.84 88.7-89.31-69.08-69.7-24.08 24.08q-8.31 8.31-20.58 8.81-12.26.5-21.57-8.81t-9.31-21.38q0-12.08 9.31-21.39L335-707l-61.54-61.54-89.31 89.31 174 173.39Zm320.7 321.3 89.3-89.31-61.54-61.54-24.07 23.47q-8.93 8.92-20.89 9.11-11.96.19-21.27-9.11-9.3-9.31-9.3-21.08 0-11.77 9.3-21.08l23.47-24.07-69.31-68.7-88.7 88.7 173.01 173.61ZM697.46-760l63.16 63.15L697.46-760Zm-521.3 620q-15.47 0-25.81-10.35Q140-160.69 140-176.16V-273q0-7.23 2.62-13.77 2.61-6.54 8.23-12.15l164.54-164.54-181.47-181.85Q120-659.23 120-679.23t13.92-33.92l105.62-105.62q13.92-13.92 33.92-13.61 20 .3 33.92 14.23l182.85 181.84 164.85-165.46q9.31-9.31 20.46-13.77 11.15-4.46 23.31-4.46 12.15 0 23.3 4.46 11.16 4.46 20.46 13.77l59.16 60.93q9.31 9.3 13.57 20.46 4.27 11.15 4.27 23.3 0 12.16-4.27 22.81-4.26 10.65-13.57 19.96L637.69-489.23l181.08 181.85q13.92 13.92 13.92 33.92t-13.92 33.92L713.15-133.92Q699.23-120 679.23-120t-33.92-13.92L463.46-315.39 298.92-150.85q-5.61 5.62-12.15 8.23Q280.23-140 273-140h-96.84ZM200-200h62.54l392.38-391.77-63.15-63.15L200-262.54V-200Zm423.85-423.23-32.08-31.69 63.15 63.15-31.07-31.46Z"/></svg>`
 documenter.icons["tuition"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#888"><path d="M480-252.31q-59.08 0-113.92 19.04-54.85 19.04-101.47 57.88.77 5.47 4.24 9.81 3.46 4.35 7.69 5.58h406.54q4.23-1.23 7.69-5.58 3.46-4.34 4.23-9.81-45.85-38.84-100.69-57.88-54.85-19.04-114.31-19.04Zm0-60q69 0 129 21t111 59v-555.38q0-4.62-3.85-8.46-3.84-3.85-8.46-3.85H252.31q-4.62 0-8.46 3.85-3.85 3.84-3.85 8.46v555.38q51-38 111-59t129-21Zm0-146.15q-28.85 0-49.42-20.58Q410-499.61 410-528.46t20.58-49.42q20.57-20.58 49.42-20.58t49.42 20.58Q550-557.31 550-528.46t-20.58 49.42q-20.57 20.58-49.42 20.58ZM252.31-100Q222-100 201-121q-21-21-21-51.31v-615.38Q180-818 201-839q21-21 51.31-21h455.38Q738-860 759-839q21 21 21 51.31v615.38Q780-142 759-121q-21 21-51.31 21H252.31ZM480-398.46q54.15 0 92.08-37.92Q610-474.31 610-528.46t-37.92-92.08q-37.93-37.92-92.08-37.92t-92.08 37.92Q350-582.61 350-528.46t37.92 92.08q37.93 37.92 92.08 37.92Zm0-130Z"/></svg>`
@@ -3094,13 +3110,10 @@ documenter.icons["badge"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24p
 
 
 documenter.icons["turbostore"] = documenter.icons["turbo"] = `<svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect stroke-width="0" rx="512" height="412" width="412" y="50" x="50" stroke="#FFF" fill="#DE11BA"></rect>
-  <path d="m210,178 l 0,-68" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="transparent"></path>
-  <path d="m210,178 l 0,68" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="transparent"></path>
-  <path d="m302,178 l 0,-68" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="transparent"></path>
-  <path d="m302,178 l 0,68" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="transparent"></path>
-  <path d="M 255.29 411.9245 C 276.773 411.9245 293.4386 406.6049 299.8556 404.2055 C 349.7594 385.5125 384.6065 334.6415 388.6427 274.61" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="none"></path>
-  <path d="M256.6106 411.9245C235.1276 411.9245 218.462 406.6049 212.045 404.2055 162.1412 385.5125 127.2941 334.6415 123.2579 274.61" stroke-width="18" stroke-linecap="round" stroke="#FFF" fill="none"></path>
+  <circle cx="256" cy="256" r="206" fill="#F2B233"></circle>
+  <circle cx="188" cy="204" r="24" fill="#1A1508"></circle>
+  <circle cx="324" cy="204" r="24" fill="#1A1508"></circle>
+  <path d="M156 300 Q256 396 356 300" stroke="#1A1508" stroke-width="30" stroke-linecap="round" fill="none"></path>
 </svg>`
 
 
@@ -3504,7 +3517,7 @@ window.addEventListener('blur', () => {
 });
 
 window.addEventListener("resize",function(){
-  if(Components.Book.book) Components.Book.book.show()
+  if(Components.Book.book && Components.Book.book.button) Components.Book.show(Components.Book.book.button, Components.Book.book)
 });
 
 
@@ -3534,64 +3547,68 @@ Components.Book.show = function(button,book,direction){
   
   Components.Book.book.button = button
 
+  const MARGIN = 8
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+
   let bound = button.getBoundingClientRect()
+
+  // Yatay boyut sınırı: dar ekranlarda menü taşmasın
+  book.style.maxWidth = (window.innerWidth - 2 * MARGIN) + "px"
   let bookBound = book.getBoundingClientRect()
 
   if (direction == null) {
     direction = bound.y > window.innerHeight / 2 ? "up" : "down"
   }
 
+  let spaceUp    = bound.top - MARGIN
+  let spaceDown  = window.innerHeight - bound.bottom - MARGIN
+  let spaceLeft  = bound.left - MARGIN
+  let spaceRight = window.innerWidth - bound.right - MARGIN
+
+  // Seçilen yönde yer yoksa daha geniş tarafa çevir
+  if (direction == "up"    && bookBound.height > spaceUp    && spaceDown  > spaceUp)    direction = "down"
+  if (direction == "down"  && bookBound.height > spaceDown  && spaceUp    > spaceDown)  direction = "up"
+  if (direction == "left"  && bookBound.width  > spaceLeft  && spaceRight > spaceLeft)  direction = "right"
+  if (direction == "right" && bookBound.width  > spaceRight && spaceLeft  > spaceRight) direction = "left"
+
+  // Dikey alan sınırı: taşan menü içeride kaydırılır
+  let availableY = window.innerHeight - 2 * MARGIN
+  if (direction == "up")   availableY = Math.min(availableY, Math.max(96, spaceUp))
+  if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
+  book.style.maxHeight = availableY + "px"
+  book.style.overflowY = bookBound.height > availableY ? "auto" : null
+
   if (direction == "up") {
-    book.style.bottom = (window.innerHeight - bound.y) + "px"
-    let x = (bound.x + bound.width / 2) - bookBound.width / 2
-
-    if (x + bookBound.width > window.innerWidth) { // sağa yasla
-      x = window.innerWidth - bookBound.width
-    }
-    if (x < 0) x = 0
-
+    book.style.bottom = (window.innerHeight - bound.top) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
     book.style.left = x + "px"
     book.style.top = null
     book.style.right = null
   }
 
   if (direction == "down") {
-    book.style.top = (bound.y + bound.height) + "px"
-    let x = (bound.x + bound.width / 2) - bookBound.width / 2
-
-    if (x + bookBound.width > window.innerWidth) { // sağa yasla
-      x = window.innerWidth - bookBound.width
-    }
-    if (x < 0) x = 0
-
+    book.style.top = (bound.bottom) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
     book.style.left = x + "px"
     book.style.bottom = null
     book.style.right = null
   }
 
   if (direction == "left") {
-    book.style.right = (window.innerWidth - bound.x) + "px"
-    let y = (bound.y + bound.height / 2) - bookBound.height / 2
-
-    if (y + bookBound.height > window.innerHeight) { // alta yasla
-      y = window.innerHeight - bookBound.height
-    }
-    if (y < 0) y = 0
-
+    book.style.right = (window.innerWidth - bound.left) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
     book.style.top = y + "px"
     book.style.bottom = null
     book.style.left = null
   }
 
   if (direction == "right") {
-    book.style.left = (bound.x + bound.width) + "px"
-    let y = (bound.y + bound.height / 2) - bookBound.height / 2
-
-    if (y + bookBound.height > window.innerHeight) { // alta yasla
-      y = window.innerHeight - bookBound.height
-    }
-    if (y < 0) y = 0
-
+    book.style.left = (bound.right) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
     book.style.top = y + "px"
     book.style.bottom = null
     book.style.right = null
@@ -3769,6 +3786,7 @@ App.Channel.Hash = function (text) {
 
 App.Channel.Show = function(show){
 
+  $Base.set('#post-reply',null)
   $("#channel-code-input").value = show.channel.id
 
   if(show.channel.type==-20 || show.channel.type==10 || show.channel.type==20){
@@ -4076,11 +4094,113 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
       imageInput.value=""
       imageInput.prev.src=Components.Image_empty
     }
-    Button.loader(button,Route.api({api:"/!api/post/add",data:{channel_id,text}}))
+    let reply_to = $Base.get('#post-reply.id',0)
+    Button.loader(button,Route.api({api:"/!api/post/add",data:{channel_id,text,reply_to}}).then(e=>{
+      if(e.status=="success") $Base.set('#post-reply',null)
+    }))
     textarea.value = ""
   }
+  App.PostMenu = App.PostMenu || {}
+  App.PostMenu.Open = function(button, path){
+    if(!path) return
+    Components.Book.show(button, ContextMenu.PostEdit)
+    $Base.set('#post', path)
+    let post = $Base.get(path) || {}
+    let power = ($Base.get('#show.power') & 4)
+    let isMine = ($Base.get('user.id') == post.user_id)
+    $Base.set('#post_can_edit', power || isMine)
+    $Base.set('#post_can_delete', power || isMine)
+    $Base.set('#post_is_other', !isMine)
+  }
+
+  App.PostMenu.Current = function(){
+    let path = $Base.get('#post')
+    return path ? ($Base.get(path) || {}) : {}
+  }
+  App.PostMenu.Link = function(id){
+    return location.origin + location.pathname + '#post-' + id
+  }
+  App.PostMenu.CopyLink = function(){
+    Copier(App.PostMenu.Link(App.PostMenu.Current().id))
+    documenter.alert(Lang('copied'))
+    Components.Book.hide()
+  }
+  App.PostMenu.Share = function(){
+    let url = App.PostMenu.Link(App.PostMenu.Current().id)
+    if(navigator.share){
+      navigator.share({url}).catch(e=>{})
+    }else{
+      Copier(url)
+      documenter.alert(Lang('copied'))
+    }
+    Components.Book.hide()
+  }
+  App.PostMenu.Report = function(){
+    let id = App.PostMenu.Current().id
+    Components.Modal({
+      title: Lang('report message'),
+      text: '<div flex-y gap style="min-width:16em;">'
+        + '<div muted>' + Lang('report reason') + '</div>'
+        + '<textarea report-reason style="min-height:5em;"></textarea>'
+        + '<div flex-x><space></space><button down onclick="App.PostMenu.ReportSend(' + id + ', this)">' + Lang('send report') + '</button></div>'
+        + '</div>',
+      button: false
+    })
+  }
+  App.PostMenu.ReportSend = function(id, button){
+    let reason = $('[report-reason]') ? $('[report-reason]').value : ''
+    Button.loader(button, Route.api({api:'/!api/abuse/post', data:{post_id:id, reason_text:reason}}).then(e=>{
+      documenter.alert.status(e)
+      Components.Modal.hide()
+    }))
+  }
+
+  App.PostReply = App.PostReply || {}
+  App.PostReply.Set = function(post){
+    if(!post) return
+    $Base.set('#post-reply', post)
+    let ta = $('#post-send-text-area')
+    if(ta) ta.focus()
+  }
+  App.PostReply.Scroll = function(id){
+    let scope = $('.posts') || document
+    let el = $('[post-id="'+id+'"]', scope)
+    if(el) el.scrollIntoView({behavior:'smooth', block:'center'})
+  }
+
+  App.PostReaction = App.PostReaction || {}
+  App.PostReaction.Toggle = function(post_id, emoji){
+    let channel_id = $('.posts') ? $('.posts').getAttribute('channel-id') : null
+    Route.api({api:'/!api/post/reaction/set', data:{post_id: post_id, emoji: emoji}}).then(e=>{
+      if(e.status=='error'){ documenter.alert.status(e); return }
+      if(channel_id) $Base.set('$post.'+channel_id+'.'+post_id+'.reactions', e.data || {})
+    })
+  }
+  App.PostReaction.ToggleFromContext = function(emoji){
+    let post = App.PostMenu.Current()
+    if(!post || !post.id) return
+    App.PostReaction.Toggle(post.id, emoji)
+  }
+
   documenter.when(".post",function(){
     $Rendex["Posts"].sameUserFix()
+  })
+
+  documenter.on("ready", function(){
+    let match = location.hash.match(/^#post-(\d+)$/)
+    if(!match) return
+    let tries = 0
+    let timer = setInterval(function(){
+      let el = $('[post-id="'+match[1]+'"]')
+      tries++
+      if(el){
+        clearInterval(timer)
+        el.scrollIntoView({block:'center'})
+        el.setAttribute('post-target','')
+      }else if(tries>20){
+        clearInterval(timer)
+      }
+    },500)
   })
 
 
@@ -4224,6 +4344,21 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     }
 
   })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4845,7 +4980,7 @@ function GetPalette(img){
           b.count * b.s - a.count * a.s
       );
 
-  const primary = palette[0];
+  let primary = palette[0];
   const secondary =
       palette.find(c => Distance(primary, c) > 90) || palette[1];
 
@@ -4945,7 +5080,7 @@ App.Image.BestTextColor = function(c) {
     return l > 0.55
         ? "#111"
         : "#fff";
-}}).bind($Rendex['GroupLeftMenu_Content'])()
+}}).bind($Rendex['GroupLeftMenu_Content'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
  (function(){ let that=$Rendex['ContextMenuCrew'];
@@ -5279,7 +5414,7 @@ Lang.az = {
   "notifications": "Bildirişlər",
   "$0 mentioned you in $1": "$0 sizi $1 kanalında qeyd etdi",
   "$0 earned you turbo": "$0 sizə turbo qazandırdı =)",
-  "your friend $0 joined": "Dostunuz $0 Topluyo-ya qoşuldu",
+  "your friend $0 joined": "Dostunuz $0 Engelsiz Meydan'a qoşuldu",
   "$0 send you $1 TURBO": "$0 sizə $1 TURBO göndərdi",
   "enable notifications": "Bildirişləri aktiv et",
   "enable notifications message": "Mesaj bildirişlərini aktiv et",
@@ -5329,7 +5464,7 @@ Lang.az = {
   "login with kick": "Kick ilə daxil ol",
   "login with email": "E-poçt ilə daxil ol",
   "login with qr": "QR ilə daxil ol",
-  "login with topluyo": "Topluyo Web ilə daxil ol",
+  "login with topluyo": "Engelsiz Meydan Web ilə daxil ol",
   "show qr code": "QR kodunu göstər",
   "scan with camera": "Kamera ilə skan et",
   "connect a device with qr": "QR ilə cihaz bağla",
@@ -5376,7 +5511,7 @@ Lang.az = {
   "group settings": "Qrup ayarları",
   "join": "Qoşul",
   "join group": "Serverə qoşul",
-  "join topluyo": "Topluyo-ya qoşul",
+  "join topluyo": "Engelsiz Meydan'a qoşul",
   "group join list": "Qoşulma istəkləri",
   "problem": "Problem yarandı",
   "a problem occurred": "Problem yarandı",
@@ -5622,6 +5757,28 @@ Lang.az = {
   "post edited by $0 user": "[@$0 tərəfindən redaktə edildi ✎]",
 
   "messages": "Mesajlar",
+  "select a chat": "Söhbət seçin",
+  "profile": "Profil",
+  "mention": "Qeyd et",
+  "note": "Qeyd əlavə et",
+  "note is only visible to you": "Bu qeyd yalnız sizə görünür",
+  "apps": "Tətbiqlər",
+  "invite to server": "Serverə dəvət et",
+  "invite message": "$0 serverinə dəvətlisiniz: $1",
+  "copy user id": "İstifadəçi ID-ni kopyala",
+  "no app installed": "Quraşdırılmış tətbiq yoxdur",
+  "no role": "Rol yoxdur",
+  "ignore": "Nəzərə alma",
+  "stop ignoring": "Nəzərə almamağı dayandır",
+  "saved": "Yadda saxlanıldı",
+  "reply": "Cavab ver",
+  "add reaction": "Reaksiya əlavə et",
+  "copy message link": "Mesaj linkini kopyala",
+  "share link": "Linki paylaş",
+  "report message": "Mesajı şikayət et",
+  "copy message id": "Mesaj ID-ni kopyala",
+  "report reason": "Şikayət səbəbi",
+  "send report": "Şikayəti göndər",
 
   "#### TIME ####": "#### TIME ####",
   "now": "indi",
@@ -5711,7 +5868,7 @@ Lang.tr = {
   "notifications": "Bildirimler",
   "$0 mentioned you in $1":"$0 senden bahsetti $1 kanalında",
   "$0 earned you turbo": "$0 sana turbo kazandırdı =)",
-  "your friend $0 joined": "Arkadaşın $0 topluyoya katıldı",
+  "your friend $0 joined": "Arkadaşın $0 Engelsiz Meydan'a katıldı",
   "$0 send you $1 TURBO": "$0 sana $1 TURBO gönderdi",
   "$0 joined your $1 group": "$0, senin $1 grubuna katıldı =)",
   "your membership to group $0 has been accepted": "$0 grubuna üyeliğiniz kabul edildi.",
@@ -5766,7 +5923,7 @@ Lang.tr = {
   "login with kick": "Kick ile Oturum Aç",
   "login with email": "E-Posta ile Oturum Aç",
   "login with qr": "QR ile Oturum Aç",
-  "login with topluyo": "Topluyo Web ile Oturum Aç",
+  "login with topluyo": "Engelsiz Meydan Web ile Oturum Aç",
   "show qr code":"QR Kodunu Göster",
   "scan with camera":"Kamera ile Tara",
   "connect a device with qr":"Cihaz Bağla",
@@ -5825,7 +5982,7 @@ Lang.tr = {
   "group settings": "Grup Ayarları",
   "join": "Katıl",
   "join group": "Sunucuya Katıl",
-  "join topluyo":"Topluyo'ya Katıl",
+  "join topluyo":"Engelsiz Meydan'a Katıl",
   "group join list": "Katılma İstekleri",
   "problem": "Bir problem oluştu",
   "a problem occurred": "Bir problem oluştu",
@@ -5934,7 +6091,7 @@ Lang.tr = {
   "devices":"Cihazlar",
   "shortcuts":"Kısayollar",
   "in app toggle microphone":"Bas-Konuş",
-  "its working in only Win,Mac,Linux": "Bu sadece Topluyonun Windows-Mac-Linux Uygulamalarında çalışır.",
+  "its working in only Win,Mac,Linux": "Bu sadece Engelsiz Meydan uygulamalarında çalışır.",
   "click a key": "Klavyeden bir tuşa basın",
   "developer console":"Geliştirici Konsolu",
   "your account has not 2fa": "Hesabınızda 2FA (İki Faktörlü Doğrulama) aktif değil!",
@@ -6099,6 +6256,28 @@ Lang.tr = {
   "you have not permission for write this channel": "Bu kanala yazma yetkiniz yoktur",
 
   "messages": "Mesajlar",
+  "select a chat": "Sohbet seçin",
+  "profile": "Profil",
+  "mention": "Bahset",
+  "note": "Not Ekle",
+  "note is only visible to you": "Bu not sadece sana görünür",
+  "apps": "Uygulamalar",
+  "invite to server": "Sunucuya Davet Et",
+  "invite message": "$0 sunucusuna davetlisin: $1",
+  "copy user id": "Kullanıcı ID'sini Kopyala",
+  "no app installed": "Yüklü uygulama yok",
+  "no role": "Rol yok",
+  "ignore": "Yok Say",
+  "stop ignoring": "Yok Saymayı Bırak",
+  "saved": "Kaydedildi",
+  "reply": "Yanıtla",
+  "add reaction": "Tepki Ekle",
+  "copy message link": "Mesaj Bağlantısını Kopyala",
+  "share link": "Bağlantıyı Paylaş",
+  "report message": "Mesajı Bildir",
+  "copy message id": "Mesaj ID'sini Kopyala",
+  "report reason": "Bildirme sebebi",
+  "send report": "Bildirimi Gönder",
 
 
   "#### TIME ####":"#### TIME ####",
@@ -8600,7 +8779,6 @@ $Rendex['Footer.Message.Panel']["#Refresh"] = function(){
   $('[view="Footer.Message.Panel"]')?.remove()
   _=documenter.render($Rendex['Footer.Message.Panel']())
   $Rendex['Footer.Message.Panel'].Panel = _
-  Components.Book($("#button-message"),_)
 }
 documenter.on("ready",function(){
   $Rendex['Footer.Message.Panel']["#Refresh"]()
@@ -8618,7 +8796,7 @@ documenter.when("[Footer-Message-Panel-Preview]",function(el){
 })
 
 documenter.on("click","#button-message",function(){
-  $Rendex['Footer.Message.Panel.Preview'].Update()
+  App.Message.Show()
 })
 
 
@@ -8644,6 +8822,9 @@ $Base.on("$messages,$messages.*",function(){
 
 //@ Old Messages
 $Rendex['Footer.Message.Panel.Preview'].Show = function(id){
+  if(typeof App != "undefined" && App.Message && App.Message.isOpen()){
+    return App.Message.Open(id)
+  }
   $Base.define("messages.u"+id)
   if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+$Base.get("$messages.u"+id+".user_nick")+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+$Base.get("$messages.u"+id+".user_image")+"'>" + $Base.get("$messages.u"+id+".user_nick")+"</a>"
 
@@ -8685,11 +8866,13 @@ $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
   }
 */
 
-$Rendex['Footer.Message.Panel.Preview'].Send = function(id){
-  let message = $("[message-panel-text-input]").value.trim()
+$Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
+  let scope = (source && source.closest && source.closest('[footer-message-panel-messages]')) || document
+  let input = $("[message-panel-text-input]", scope) || $("[message-panel-text-input]")
+  let message = input.value.trim()
 
-  let imageInput = $("#message-send-image-input")
-  if(imageInput.value.trim()!=""){
+  let imageInput = $("#message-send-image-input", scope)
+  if(imageInput && imageInput.value.trim()!=""){
     message = imageInput.value.trim() + "\n" + message
     imageInput.value=""
     imageInput.prev.src=Components.Image_empty
@@ -8698,9 +8881,9 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id){
   if(message==""){
     return documenter.alert.error(Lang('message can not be empty'))
   }
-  $("[message-panel-text-input]").value = ""
-  $("[message-seen]").attr("message-seen",0)
-  Button.loading($("[message-panel-send-button]"))
+  input.value = ""
+  $$("[message-seen]", scope).forEach(e=>e.attr("message-seen",0))
+  Button.loading($("[message-panel-send-button]", scope))
   Route.api({api:"/!api/message/send",data:{
     "user_id": id,
     "message": message
@@ -8709,7 +8892,7 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id){
       documenter.alert.status(e)
     }
   }).finally(e=>{
-    Button.success($("[message-panel-send-button]"))
+    Button.success($("[message-panel-send-button]", scope))
   })
 }
 
@@ -8953,7 +9136,7 @@ documenter.when("#install-2fa",function(){
     text: url,
     radius: 0,
     ecLevel: 'H',
-    //fill: "#DE11BA",
+    //fill: "#F2B233",
     background: null,
     size: 256,
     minVersion: 1,
@@ -9375,3 +9558,287 @@ Components.Turbo.Send = function(data){
 
 
 }).bind($Rendex['Profile.Share'])()
+
+;// Message.Home <script>
+(function(){ let that=$Rendex['Message.Home'];
+
+
+
+  App.Message = App.Message || {}
+
+  App.Message.isOpen = function(){
+    return $("[message-home]") != null
+  }
+
+  App.Message.Show = function(){
+    let content = $(".content")
+    if(!content) return
+    Components.Book.hide()
+    content.innerHTML = $Rendex['Message.Home']()
+    document.body.classList.remove("open-left-menu","open-right-menu")
+    document.body.attr("page","main")
+    Route.header()
+    App.Message.active = null
+    App.Message.search = ""
+    App.Message.UpdateList()
+  }
+
+  App.Message.UpdateList = function(){
+    let container = $("[message-home-list-items]")
+    if(!container) return
+    container.innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages') || {})
+    if(App.Message.search) App.Message.Search(App.Message.search,false)
+    if(App.Message.active) App.Message.MarkActive(App.Message.active)
+  }
+
+  App.Message.Search = function(value, save=true){
+    if(save) App.Message.search = value || ""
+    let val = (value||"").trim().toLowerCase()
+    $$("[message-home-list-items] [Footer-Message-Panel-Preview] > div").forEach(e=>{
+      e.style.display = (val=="" || e.innerText.toLowerCase().includes(val)) ? null : "none"
+    })
+  }
+
+  App.Message.MarkActive = function(id){
+    $$("[message-home-list-items] [Footer-Message-Panel-Preview] > div").forEach(e=>{
+      if(id!=null && e.getAttribute("user-id")==String(id)){
+        e.setAttribute("message-selected","")
+      }else{
+        e.removeAttribute("message-selected")
+      }
+    })
+  }
+
+  App.Message.Back = function(){
+    let home = $("[message-home]")
+    if(!home) return
+    home.removeAttribute("chat-open")
+    App.Message.active = null
+    App.Message.MarkActive(null)
+  }
+
+  App.Message.Header = function(user){
+    let header = $("[message-home-chat-user]")
+    if(!header || !user) return
+    let image = user.user_image || user.image || ""
+    let name  = user.user_name  || user.name  || ""
+    let nick  = user.user_nick  || user.nick  || ""
+    header.innerHTML =
+      "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
+        "<img src='"+image+"'>"+
+        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+"</b>"+
+        "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
+      "</a>"
+  }
+
+  App.Message.Open = function(id){
+    let home = $("[message-home]")
+    if(!home) return
+    id = parseInt(id)
+    App.Message.active = id
+    home.setAttribute("chat-open","")
+    App.Message.MarkActive(id)
+
+    let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
+    App.Message.Header(preview)
+
+    $Base.define("messages.u"+id)
+    Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{
+      $Base.define("messages.u"+id+".messages",[])
+      if(e.status=="success"){
+        let conversation = $("[message-home-conversation]")
+        if(conversation){
+          conversation.innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
+        }
+        let remoteUSER = idfy(e.data.users)[id]
+        if(remoteUSER) App.Message.Header(remoteUSER)
+      }
+      let input = $("[message-home] [message-panel-text-input]")
+      if(input) input.focus()
+    })
+  }
+
+  $Base.on("$messages,$messages._", function(){
+    if(App.Message.isOpen()) App.Message.UpdateList()
+  })
+}).bind($Rendex['Message.Home'])()
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html <script>
+ (function(){ let that=$Rendex['User.Menu'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+App.Menu = App.Menu || {}
+
+App.Menu.Target = null
+
+App.Menu.ShowUser = function(button, user){
+  let box = (typeof ContextMenu != 'undefined') ? ContextMenu.Member : null
+  if(!box || !user) return
+  box.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
+  Components.Book.show(button, box)
+}
+
+App.Menu.ShowUserCard = function(button, user){
+  if(!user) return
+  let card = (typeof ContextMenu != 'undefined') ? ContextMenu.MemberInfo : null
+  if(!card) return
+  let actions = card.querySelector('[user-menu-actions]')
+  if(actions) actions.innerHTML = $Rendex['User.Menu'](user)
+  Components.Book.show(button, card)
+  $Base.set('#member', user)
+}
+
+App.Menu.ShowOwnProfile = function(button){
+  let user = $Base.get('user') || {}
+  let book = (typeof ContextMenu != 'undefined') ? ContextMenu.UserProfile : null
+  if(!book) return
+  let actions = book.querySelector('[user-profile-actions]')
+  if(actions) actions.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
+  Components.Book.show(button, book)
+}
+
+App.Menu.Toggle = function(el){
+  let box = el.nextElementSibling
+  if(!box || !box.classList || !box.classList.contains('context-menu-submenu')) return
+  let willOpen = box.hidden
+  box.hidden = !willOpen
+  if(willOpen){
+    el.setAttribute('menu-open','')
+    let name = el.getAttribute('menu-rendex')
+    if(name && box.getAttribute('menu-filled')!='1'){
+      box.innerHTML = $Rendex[name](el.getAttribute('menu-param') || '')
+      box.setAttribute('menu-filled','1')
+    }
+  }else{
+    el.removeAttribute('menu-open')
+  }
+}
+
+App.Mention = function(nick){
+  nick = nick || ''
+  let input = $("[message-home] [message-panel-text-input]") || $("#post-send-text-area") || $("[message-panel-text-input]")
+  if(input){
+    let mention = '@' + nick + ' '
+    let start = input.value.length
+    let end   = input.value.length
+    if(document.activeElement == input && typeof input.selectionStart == 'number'){
+      start = input.selectionStart
+      end   = input.selectionEnd
+    }
+    let before = input.value.substring(0, start)
+    let after  = input.value.substring(end)
+    let prefix = (before.length && !/\s$/.test(before)) ? ' ' : ''
+    input.value = before + prefix + mention + after
+    let pos = (before + prefix + mention).length
+    input.focus()
+    try { input.setSelectionRange(pos, pos) } catch(e) {}
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }else{
+    Copier('@' + nick)
+    documenter.alert(Lang('copied'))
+  }
+}
+
+App.Menu.Invite = function(user_id, group_id){
+  let group = $Base.get('mygroups.' + group_id, {})
+  if(!group || !group.nick) return
+  let link = location.origin + '/' + group.nick
+  Route.api({api:'/!api/message/send',data:{
+    user_id: user_id,
+    message: Lang('invite message', group.name || group.nick, link)
+  }}).then(e=>{
+    documenter.alert.status(e)
+  })
+  Components.Book.hide()
+}
+
+App.Menu.NoteKey = function(id){ return 'user-note.' + id }
+
+App.Menu.NoteGet = function(id){
+  return localStorage.getItem(App.Menu.NoteKey(id)) || ''
+}
+
+App.Menu.Note = function(id){
+  let current = App.Menu.NoteGet(id)
+  Components.Modal({
+    text: '<div flex-y gap style="min-width:16em;"><b>' + Lang('note') + '</b>'
+      + '<div muted style="font-size:.8em;">' + Lang('note is only visible to you') + '</div>'
+      + '<textarea user-note-input style="min-height:6em;">' + current.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</textarea>'
+      + '<div flex-x gap><space></space><button down onclick="App.Menu.NoteSave(' + id + ', this)">' + Lang('save') + '</button></div></div>',
+    button: false
+  })
+}
+
+App.Menu.NoteSave = function(id, button){
+  let input = $('[user-note-input]')
+  let value = input ? input.value.trim() : ''
+  if(value){
+    localStorage.setItem(App.Menu.NoteKey(id), value)
+  }else{
+    localStorage.removeItem(App.Menu.NoteKey(id))
+  }
+  Components.Modal.hide && Components.Modal.hide()
+  documenter.alert(Lang('saved'))
+}
+
+App.Menu.IgnoreKey = function(){ return 'ignored-users' }
+
+App.Menu.IgnoreList = function(){
+  try{
+    let list = JSON.parse(localStorage.getItem(App.Menu.IgnoreKey()) || '[]')
+    return Array.isArray(list) ? list : []
+  }catch(e){ return [] }
+}
+
+App.Menu.Ignored = function(id){
+  return App.Menu.IgnoreList().map(String).includes(String(id))
+}
+
+App.Menu.Ignore = function(id){
+  let list = App.Menu.IgnoreList().map(String)
+  if(list.includes(String(id))){
+    list = list.filter(e=>e != String(id))
+  }else{
+    list.push(String(id))
+  }
+  localStorage.setItem(App.Menu.IgnoreKey(), JSON.stringify(list))
+  App.Menu.RefreshIgnoreStyle()
+}
+
+App.Menu.RefreshIgnoreStyle = function(){
+  let id = 'user-ignore-style'
+  let style = document.getElementById(id)
+  if(!style){
+    style = document.createElement('style')
+    style.id = id
+    document.head.appendChild(style)
+  }
+  let list = App.Menu.IgnoreList()
+  style.textContent = list.length ? list.map(e=>'[message-user-id="'+e+'"]').join(',') + '{ display:none !important; }' : ''
+}
+
+documenter.on("ready", function(){
+  App.Menu.RefreshIgnoreStyle()
+})
+
+}).bind($Rendex['User.Menu'])()
+

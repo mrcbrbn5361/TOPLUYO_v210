@@ -259,7 +259,7 @@ Route.route = function(url=location){
 
     //@ TO DOWN
     $Base.set("#header.image","/_logo.svg")
-    $Base.set("#header.name","Topluyo")
+    $Base.set("#header.name","Engelsiz Meydan")
     Route.onlineWS.send("0,0")
   }else{
     if(group.startsWith("@")){
@@ -352,7 +352,11 @@ Route.view = function(hardReset=false){
         formData.append('access', parsed.access);
         fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
           .then(response => response.json())
-          .then(data => {console.log("Success:", data);});
+          .then(data => {
+            console.log("Success:", data);
+            history.replaceState(null, '', '/');
+            location.reload();
+          });
         
       }else{
         console.log("#ACTION",parsed)
@@ -449,7 +453,7 @@ Route.header = function(group){
   if(group==null){
     $Base.set("#header",{
       image:"/_logo.svg",
-      name:"Topluyo"
+      name:"Engelsiz Meydan"
     })
   }else{
     $Base.set("#header",{
@@ -501,7 +505,7 @@ documenter.on("ready",function(e){
     }else{
       $Base.set("#header",{
         image:"/_logo.svg",
-        name:"Topluyo"
+        name:"Engelsiz Meydan"
       })
     }
   },1000)
@@ -914,6 +918,18 @@ documenter.on("click","[event='group/join']",function(){
     }
     documenter.alert.status(e)
   }))
+})
+
+documenter.on("click","[event='group/new']",function(){
+  if($Base.get("user")==null){
+    Components.Question({
+      title:Lang("register"),
+      text:$Rendex['Login'](),
+      button:false
+    })
+    return
+  }
+  Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})
 })
 
 documenter.on("click","[event='group/leave']",function(){

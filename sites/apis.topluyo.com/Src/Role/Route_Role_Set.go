@@ -3,7 +3,7 @@ Set role properties from role_id
 {
   "role_id"      : 1,
   "name"         : "Role Name",
-  "color"        : "#DE11BA",
+  "color"        : "#F2B233",
   "power_group"  : 0,
   "power_role"   : 0,
   "power_channel": 0,

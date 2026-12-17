@@ -9,15 +9,11 @@ $> $$PATH = $_1
 >
   <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
   <div menu-link flex-x center gap
-    onclick="
-      Components.Book.show(this,ContextMenu.MemberInfo);
-      $Base.set('#member', $Base.get('{{$$GROUP}}.$member.{{$_.id}}') );
-  ">
+    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'))">
     <div $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
     <div tp-badge="{{$_.badges}}"></div>
   </div>
   <div documenter-icon="more" over down menu-settings onclick="
-    Components.Book.show(this,ContextMenu.Member);
-    $Base.set('#member', $Base.get('{{$$GROUP}}.$member.{{$_.id}}') );
+    App.Menu.ShowUser(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'));
   "></div>
 </div>

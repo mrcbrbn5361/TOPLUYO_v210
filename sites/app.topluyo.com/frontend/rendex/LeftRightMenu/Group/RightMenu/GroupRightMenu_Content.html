@@ -32,7 +32,9 @@ $> return _
 </div>
 <div hide-offlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">
 @foreach($Base.get($$GROUP+".$member",{}); $key ;$user)
-  {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @if($user['id'] != $Base.get($$GROUP+".>founder.id"))
+    {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @end
 @end
 </div>
 
@@ -91,6 +93,8 @@ $> source = $$GROUP + ".$crew."
 <!-- BURADA FARKLI BIR OLAY OLACAK -->
 <div hide-onlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">
 @foreach($Base.get($$GROUP+".$member",{}); $key ;$user)
-  {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @if($user['id'] != $Base.get($$GROUP+".>founder.id"))
+    {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @end
 @end
 </div>

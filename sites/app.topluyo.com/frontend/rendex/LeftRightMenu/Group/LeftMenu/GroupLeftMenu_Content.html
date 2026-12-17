@@ -179,7 +179,7 @@ function GetPalette(img){
           b.count * b.s - a.count * a.s
       );
 
-  const primary = palette[0];
+  let primary = palette[0];
   const secondary =
       palette.find(c => Distance(primary, c) > 90) || palette[1];
 

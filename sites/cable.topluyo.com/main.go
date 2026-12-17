@@ -201,7 +201,7 @@ func main() {
 	var err error
 	db, err = sql.Open(
 		"mysql",
-		"master:master@unix(/run/mysqld/mysqld.sock)/db?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
 	)
 	db.SetMaxOpenConns(50)
 	db.SetMaxIdleConns(50)
@@ -381,6 +381,7 @@ func UnixSocketServer(socketPath string, callback func(string) string) {
 	listener, err := net.Listen("unix", socketPath)
 	if err != nil {
 		write("UnixSocketServer:: Listen error:", err)
+		return
 	}
 	defer listener.Close()
 

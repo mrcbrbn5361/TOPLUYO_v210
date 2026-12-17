@@ -230,8 +230,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		//"AppLanguage": GetPreferredLanguage(r),
 		"AppLanguage":     "tr",
 		"AppImage":        "/_logo.svg",
-		"PageTitle":       "Topluyo",
-		"PageDescription": "Topluyo, insanları bir araya topluyo, birleştiriyo.",
+		"PageTitle":       "Engelsiz Meydan",
+		"PageDescription": "Engelsiz Meydan - herkes için erişilebilir topluluk ve sohbet platformu.",
 		"VERSION":         VERSION,
 		//"AppVersion": "v2.0.2-Asena",
 		"AppVersion":               strconv.FormatInt(time.Now().Unix(), 10), //"v2.0-Asena",
@@ -258,6 +258,9 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		//defer pageCache.mu.Unlock()
 		if time.Since(pageCache.CreatedTime) > 2*time.Minute {
 			populars := GetJson("http://localhost:30301/!api/group/popular", "{}")
+			if populars == nil {
+				populars = map[string]interface{}{}
+			}
 			data["Content"] = Render("#GoExplore", populars)
 			pageCache.CreatedTime = time.Now()
 			pageCache.HTML = []byte(rendex.Rendex["index"](data))

@@ -8,7 +8,6 @@ func Route_User_Login(r *TopluyoRequest, param *TopluyoParameters) Response {
 	email := NormalizeEmail( String(param,"email") )
 	pass  := String(param,"pass")
 	hash := hash_user_pass(pass)
-	write(email,pass,hash)
   if( Limiter("user/login/"+email,0,5,600) && Limiter("user/login",r.UserID(),2,10) && Limiter("user/login",r.UserID(),10,600) ){
     var id int
     var blocked int
