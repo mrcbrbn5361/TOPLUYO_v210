@@ -19,7 +19,7 @@ type Struct_Model_Private_User struct {
   EmailVerify               int         `db:"email_verify" json:"email_verify"`
   EmailVerifyCode           string      `db:"email_verify_code" json:"email_verify_code"`
   LastSeen                  int         `db:"last_seen" json:"last_seen"`
-  NickNameChangeTime        int         `db:"nick_name_change_time" json:"nick_name_change_time"`
+  NickNameChangeTime        int         `db:"nick_name_change_time" json:"nick_name_change_time,omitempty"`
   DisableEmailNotification  int         `db:"disable_email_notification" json:"disable_email_notification"`
   DisableBrowserNotification  int         `db:"disable_browser_notification" json:"disable_browser_notification"`
   EnableNotificationMention  int         `db:"enable_notification_mention" json:"enable_notification_mention"`

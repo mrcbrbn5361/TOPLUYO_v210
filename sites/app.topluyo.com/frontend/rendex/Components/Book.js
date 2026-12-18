@@ -50,6 +50,11 @@ Components.Book.show = function(button,book,direction){
   Components.Book.book = book
   book.isBook = true
 
+  // aria-expanded destegi
+  if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+    button.setAttribute("aria-expanded","true")
+  }
+
   //if( Components.Book.isDisconnected(book, document.body) )  document.body.append(book);
   if(book.parent!=document.body) document.body.append(book);
   book.style.position = "fixed";
@@ -87,7 +92,7 @@ Components.Book.show = function(button,book,direction){
   if (direction == "up")   availableY = Math.min(availableY, Math.max(96, spaceUp))
   if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
   book.style.maxHeight = availableY + "px"
-  book.style.overflowY = bookBound.height > availableY ? "auto" : null
+  book.style.overflowY = "auto"
 
   if (direction == "up") {
     book.style.bottom = (window.innerHeight - bound.top) + "px"
@@ -130,6 +135,10 @@ Components.Book.show = function(button,book,direction){
 Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
+    let button = Components.Book.book.button
+    if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+      button.setAttribute("aria-expanded","false")
+    }
     Components.Book.book.style.display="none"
     Components.Book.book = null
   }

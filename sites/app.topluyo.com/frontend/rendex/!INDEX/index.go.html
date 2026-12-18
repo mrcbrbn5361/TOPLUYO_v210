@@ -30,6 +30,7 @@ $> PROPS := DATA.(map[string]string)
   <script src="/_views-{{ PROPS["VERSION"] }}.js"></script>
   <script src="/_scripts-{{ PROPS["VERSION"] }}.js"></script>
   <link rel="stylesheet" href="/_styles-{{ PROPS["VERSION"] }}.css">
+  <script async src="https://app.dynamic.crty-dev.com/js/dynamic.js" data-site="site_879462405c3a4f08" data-endpoint="https://app.dynamic.crty-dev.com/api/collect"></script>
   <!--  <script src="https://app.kodluyo.com/1d791c42d8af96d5b5428453a186c2cf/onlines/"></script> --> 
   <!-- PWA -->
   <meta name="apple-mobile-web-app-status-bar"content="white">
@@ -186,7 +187,7 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
 
-  <div id="header-join-button" down button event="group/join"  
+  <div id="header-join-button" down button event="group/join" aria-haspopup="menu" aria-expanded="false"
     hide-permission-is-member-1
     hide-page-user
     hide-page-main-and-user-1
@@ -196,6 +197,31 @@ $> PROPS := DATA.(map[string]string)
     $on1="group" $call1="App.Header.update()"
   ></div>
   <style> #header-join-button:empty{ display:none; } </style>
+
+  <!-- Katil: sunucular paneli (populer 3 sunucu + arama) -->
+  <div id="servers-panel" class="context-menu" role="menu" aria-label="Sunucular" style="display:none;min-width:17em;max-width:min(21em, calc(100vw - 2em));background:var(--surface-1,#1d1a15);backdrop-filter:none;-webkit-backdrop-filter:none;">
+    <div flex-y gap padding>
+      <input server-search-input type="search" aria-label="Sunucu ara" placeholder="Sunucu ara..."
+        oninput="Components.ServersPanel.Search(this.value)"
+        style="margin:0;background:#ffffff0f;border:1px solid #ffffff22;color:inherit;">
+      <div server-search-results flex-y aria-live="polite"></div>
+      <div class="context-menu-separator"></div>
+      <div id="servers-auth-area" flex-y></div>
+    </div>
+  </div>
+  <style>
+    #servers-panel{ margin:0; }
+    #servers-panel .context-menu-item{
+      align-items:center; gap:.6em; min-height:2.2em; color:inherit; text-decoration:none;
+    }
+    #servers-panel .context-menu-item:focus-visible{
+      outline:2px solid var(--primary); outline-offset:-2px;
+    }
+    #servers-panel [server-search-results] a{ color:inherit; text-decoration:none; }
+    #servers-panel [server-search-results] a:focus-visible{
+      outline:2px solid var(--primary); outline-offset:-2px;
+    }
+  </style>
 
 
   <div down icon-button onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
@@ -241,9 +267,9 @@ $> PROPS := DATA.(map[string]string)
 
   <!-- Kullanıcı paneli: Discord'daki gibi sol altta -->
   <div id="user-profile-dock">
-    <div down $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'" onclick="App.Menu.ShowOwnProfile(this)" id="user-profile" flex-x center gap>
+    <div down $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'" onclick="App.Menu.ShowOwnProfile(this)" id="user-profile" aria-haspopup="menu" aria-expanded="false" flex-x center gap>
       <div favicon style="font-size:2em;">
-        <img $src="user.image" src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="/>
+        <img $on="user.image" $call="this.src = Components.DefaultAvatar($Data['user.id'], $Data['user.image'])" src="/_logo.svg"/>
       </div>
       <div flex-y mobile-style="display:none;" style="min-width:0;line-height:1.15;text-align:left;">
         <div style="font-size:.85em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" $html="user.name">•••</div>

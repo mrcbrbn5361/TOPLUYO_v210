@@ -694,13 +694,27 @@ _ += `[user-social-account="website"] {color: #06BEB6;}\n`;
 
 _ += `</style>\n`;
 
+_ += `<style>\n`;
+_ += `  [book="user"]{\n`;
+_ += `    background-image: var(--slide-background);\n`;
+_ += `    background-size: cover;\n`;
+_ += `    background-position: center;\n`;
+_ += `    border-radius: .8em;\n`;
+_ += `    padding: .8em;\n`;
+_ += `    outline: 1px solid #8882;\n`;
+_ += `  }\n`;
+_ += `</style>\n`;
 
-_ += `<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>\n`;
+
+_ += `<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>\n`;
 _ += `  <div flex-x center gap book="user"\n`;
-_ += `    (on)="#user.background -> this.style.setProperty('--slide-background',value);"\n`;
+_ += `    (on)="#user.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value) + ')' : 'none');"\n`;
 _ += `  >\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img set-src="#user.image">\n`;
+_ += `      <img\n`;
+_ += `        (on)="#user.image -> this.src = Components.DefaultAvatar($Data['#user.nick'], value);"\n`;
+_ += `        onerror="this.onerror=null;this.src=Components.DefaultAvatar($Data['#user.nick'],'')"\n`;
+_ += `      >\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -725,6 +739,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 
 _ += `  <div user-social-accounts>\n`;
+ $_ = $_ || {}
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
@@ -829,11 +844,11 @@ let _ = "";
 _ += `  <div flex-y>\n`;
 _ += `    <div muted>${ Lang('user groups') }</div>\n`;
 for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
-_ += `      <div padding over flex-x center gap href="/${ $group.nick }">\n`;
-_ += `        <img src="${ $group.image }" favicon style="font-size:2em">\n`;
+_ += `      <a padding over flex-x center gap href="/${ $group.nick }" style="border-radius:.6em;color:inherit;text-decoration:none;">\n`;
+_ += `        <img src="${ Components.CdnUrl($group.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size:2em">\n`;
 _ += `        <div>${ $group.name }</div>\n`;
 _ += `        <div space></div>\n`;
-_ += `      </div>\n`;
+_ += `      </a>\n`;
 }
 _ += `  </div>\n`;
 ;return _; };
@@ -1051,44 +1066,542 @@ $Rendex["Explore.Index"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Re
 let _ = "";
 
 
-_ += `<div page="explore" view="Explore.Index">\n`;
+_ += `<div id="landing-page" style="display:none" $on="#logined" $call="Components.Landing.Update()">\n`;
+
+_ += `  <style>\n`;
+_ += `    #landing-page{\n`;
+_ += `      --lp-bg:#131210;\n`;
+_ += `      --lp-text:#f7f2e8;\n`;
+_ += `      --lp-muted:#b9b2a4;\n`;
+_ += `      --lp-amber:#F2B233;\n`;
+_ += `      --lp-rose:#f0708d;\n`;
+_ += `      --lp-card:#1d1a15;\n`;
+_ += `      color:var(--lp-text);\n`;
+_ += `      padding:1.5em 1em 3em;\n`;
+_ += `      line-height:1.5;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }\n`;
+_ += `    #landing-page h1,#landing-page h2{\n`;
+_ += `      font-family:"Space Grotesk",sans-serif;\n`;
+_ += `      text-transform:uppercase;\n`;
+_ += `      line-height:1.05;\n`;
+_ += `      margin:0 0 .5em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page h1{ font-size:clamp(2em,5vw,4.2em); }\n`;
+_ += `    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2.2em); }\n`;
+_ += `    #landing-page p{ color:var(--lp-muted); margin:0 0 1.2em; font-size:1em; }\n`;
+
+_ += `    /* hero */\n`;
+_ += `    #landing-page .lp-hero{\n`;
+_ += `      display:flex; align-items:center; gap:2em; flex-wrap:wrap;\n`;
+_ += `      padding:2em 0 3em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-hero-text{ flex:1 1 320px; min-width:0; }\n`;
+_ += `    #landing-page .lp-hero-art{ flex:1 1 380px; min-width:0; }\n`;
+_ += `    #landing-page .lp-hero h1 b{ color:var(--lp-amber); font-weight:700; }\n`;
+
+_ += `    #landing-page .lp-buttons{ display:flex; gap:.7em; flex-wrap:wrap; }\n`;
+_ += `    #landing-page .lp-btn{ border:0; border-radius:.6em; padding:.9em 1.4em; font-size:1em; font-weight:700; cursor:pointer; font-family:inherit; }\n`;
+_ += `    #landing-page .lp-btn-primary{ background:var(--lp-amber); color:#241a04; }\n`;
+_ += `    #landing-page .lp-btn-primary:hover{ filter:brightness(1.08); }\n`;
+_ += `    #landing-page .lp-btn-ghost{ background:#ffffff14; color:var(--lp-text); }\n`;
+_ += `    #landing-page .lp-btn-ghost:hover{ background:#ffffff22; }\n`;
+
+_ += `    /* pencere mockları */\n`;
+_ += `    #landing-page .lp-window{\n`;
+_ += `      border-radius:1em; overflow:hidden; box-shadow:0 18px 60px #0008;\n`;
+_ += `      background:var(--lp-card); border:1px solid #ffffff12;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-window-bar{\n`;
+_ += `      display:flex; align-items:center; gap:.45em; padding:.7em .9em;\n`;
+_ += `      background:#ffffff08; border-bottom:1px solid #ffffff10;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-dot{ width:.7em; height:.7em; border-radius:50%; background:#ffffff2a; }\n`;
+_ += `    #landing-page .lp-dot.amber{ background:var(--lp-amber); }\n`;
+_ += `    #landing-page .lp-dot.rose{ background:var(--lp-rose); }\n`;
+
+_ += `    #landing-page .lp-chat{ padding:1em; display:flex; flex-direction:column; gap:.9em; }\n`;
+_ += `    #landing-page .lp-msg{ display:flex; gap:.6em; align-items:flex-start; }\n`;
+_ += `    #landing-page .lp-avatar{\n`;
+_ += `      width:2em; height:2em; border-radius:50%; flex:none;\n`;
+_ += `      background:linear-gradient(135deg,var(--lp-amber),var(--lp-rose));\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-avatar.g2{ background:linear-gradient(135deg,#7dc4a5,#4d8fd1); }\n`;
+_ += `    #landing-page .lp-avatar.g3{ background:linear-gradient(135deg,#b48ce0,#e0708d); }\n`;
+_ += `    #landing-page .lp-msg-body{ min-width:0; }\n`;
+_ += `    #landing-page .lp-msg-name{ font-weight:700; font-size:.8em; }\n`;
+_ += `    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:400; font-size:.85em; margin-left:.4em; }\n`;
+_ += `    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }\n`;
+_ += `    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }\n`;
+_ += `    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }\n`;
+_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F2B23322; }\n`;
+_ += `    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }\n`;
+_ += `    #landing-page .lp-composer{\n`;
+_ += `      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;\n`;
+_ += `      padding:.6em .8em; font-size:.8em; color:var(--lp-muted); display:flex; justify-content:space-between; align-items:center;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-send{ background:var(--lp-amber); color:#241a04; border-radius:.5em; padding:.2em .7em; font-weight:700; }\n`;
+
+_ += `    /* özellik kartları */\n`;
+_ += `    #landing-page .lp-feature{\n`;
+_ += `      border-radius:1.4em; margin:1.5em 0; padding:clamp(1.2em,4vw,3em);\n`;
+_ += `      display:flex; gap:2em; align-items:center; flex-wrap:wrap;\n`;
+_ += `      background:linear-gradient(120deg,#221d15,#2a1f1a);\n`;
+_ += `      border:1px solid #ffffff0d;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }\n`;
+_ += `    #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }\n`;
+_ += `    #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }\n`;
+_ += `    #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }\n`;
+_ += `    #landing-page .lp-feature.rev{ flex-direction:row-reverse; }\n`;
+_ += `    @media (max-width:900px){\n`;
+_ += `      #landing-page .lp-feature.rev{ flex-direction:row; }\n`;
+_ += `      #landing-page .lp-hero{ padding-top:.5em; }\n`;
+_ += `    }\n`;
+
+_ += `    /* sesli oda mocku */\n`;
+_ += `    #landing-page .lp-voice{ padding:1em; }\n`;
+_ += `    #landing-page .lp-voice-channel{ font-weight:700; font-size:.9em; margin-bottom:.7em; display:flex; align-items:center; gap:.5em; }\n`;
+_ += `    #landing-page .lp-voice-user{ display:flex; align-items:center; gap:.6em; padding:.35em 0; font-size:.85em; }\n`;
+_ += `    #landing-page .lp-status{ width:.6em; height:.6em; border-radius:50%; background:#4fd18b; flex:none; }\n`;
+_ += `    #landing-page .lp-status.off{ background:#ffffff2a; }\n`;
+_ += `    #landing-page .lp-voice-user span{ color:var(--lp-muted); }\n`;
+
+_ += `    /* erişilebilirlik mocku */\n`;
+_ += `    #landing-page .lp-a11y{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
+_ += `    #landing-page .lp-a11y-row{\n`;
+_ += `      display:flex; justify-content:space-between; align-items:center; gap:1em;\n`;
+_ += `      background:#ffffff0a; border-radius:.6em; padding:.6em .8em; font-size:.85em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-a11y-row.focus{ outline:2px solid var(--lp-amber); outline-offset:2px; }\n`;
+_ += `    #landing-page .lp-toggle{ width:2.4em; height:1.3em; border-radius:1em; background:var(--lp-amber); position:relative; flex:none; }\n`;
+_ += `    #landing-page .lp-toggle:after{ content:""; position:absolute; right:.15em; top:.15em; width:1em; height:1em; border-radius:50%; background:#241a04; }\n`;
+_ += `    #landing-page .lp-toggle.off{ background:#ffffff22; }\n`;
+_ += `    #landing-page .lp-toggle.off:after{ right:auto; left:.15em; background:#ffffff66; }\n`;
+_ += `    #landing-page .lp-key{ border:1px solid #ffffff2a; border-bottom-width:3px; border-radius:.35em; padding:.05em .45em; font-size:.8em; }\n`;
+
+_ += `    /* grup keşif mocku */\n`;
+_ += `    #landing-page .lp-groups{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
+_ += `    #landing-page .lp-group-card{ display:flex; gap:.7em; align-items:center; background:#ffffff0a; border-radius:.7em; padding:.6em .8em; }\n`;
+_ += `    #landing-page .lp-group-icon{ width:2.4em; height:2.4em; border-radius:.6em; flex:none; background:linear-gradient(135deg,var(--lp-amber),#c98a1e); }\n`;
+_ += `    #landing-page .lp-group-icon.b{ background:linear-gradient(135deg,var(--lp-rose),#b84d68); }\n`;
+_ += `    #landing-page .lp-group-icon.c{ background:linear-gradient(135deg,#7dc4a5,#3f7d63); }\n`;
+_ += `    #landing-page .lp-group-info b{ font-size:.85em; display:block; }\n`;
+_ += `    #landing-page .lp-group-info span{ font-size:.75em; color:var(--lp-muted); }\n`;
+_ += `    #landing-page .lp-online-pill{ margin-left:auto; font-size:.7em; color:#4fd18b; }\n`;
+
+_ += `    /* platform satırı */\n`;
+_ += `    #landing-page .lp-platforms{ display:flex; gap:.6em; flex-wrap:wrap; margin-top:.5em; }\n`;
+_ += `    #landing-page .lp-platform{ background:#ffffff10; border:1px solid #ffffff14; border-radius:.6em; padding:.4em .8em; font-size:.8em; }\n`;
+
+_ += `    /* alt CTA */\n`;
+_ += `    #landing-page .lp-cta{\n`;
+_ += `      text-align:center; padding:4em 0 3em; display:flex; flex-direction:column; align-items:center; gap:.5em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-cta h2{ font-size:clamp(1.6em,3.4vw,2.6em); margin-bottom:.3em; }\n`;
+_ += `    #landing-page .lp-cta .lp-btn{ margin-top:.5em; }\n`;
+
+_ += `    /* alt bilgi */\n`;
+_ += `    #landing-page .lp-footer{\n`;
+_ += `      border-top:1px solid #ffffff12; margin-top:2em; padding-top:2em;\n`;
+_ += `      display:flex; flex-wrap:wrap; gap:2em; justify-content:space-between; font-size:.85em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-footer-col b{ display:block; color:var(--lp-amber); margin-bottom:.5em; font-size:.8em; text-transform:uppercase; letter-spacing:.06em; }\n`;
+_ += `    #landing-page .lp-footer-col a{ display:block; color:var(--lp-muted); text-decoration:none; padding:.15em 0; }\n`;
+_ += `    #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }\n`;
+_ += `    #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }\n`;
+_ += `    #landing-page .lp-footer-brand img{ width:2em; height:2em; }\n`;
+_ += `  </style>\n`;
+
+_ += `  <div class="lp-shell" id="landing-marketing">\n`;
+
+_ += `    <!-- HERO -->\n`;
+_ += `    <section class="lp-hero">\n`;
+_ += `      <div class="lp-hero-text">\n`;
+_ += `        <h1>Grup sohbeti<br><b>tam eğlence</b></h1>\n`;
+_ += `        <p>Engelsiz Meydan; herkes için erişilebilir, Türkçe topluluk ve sohbet platformu. Odalara katıl, insanlarla tanış, sesli sohbetlerde takıl.</p>\n`;
+_ += `        <div class="lp-buttons">\n`;
+_ += `          <button class="lp-btn lp-btn-primary" onclick="Components.Landing.OpenBrowser()">Tarayıcıda Aç</button>\n`;
+_ += `          <button class="lp-btn lp-btn-ghost" onclick="Components.Landing.ShowAuth()">Giriş Yap</button>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-hero-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div class="lp-chat">\n`;
+_ += `            <div class="lp-msg">\n`;
+_ += `              <div class="lp-avatar"></div>\n`;
+_ += `              <div class="lp-msg-body">\n`;
+_ += `                <div class="lp-msg-name">Selin <span>bugün 20:14</span></div>\n`;
+_ += `                <div class="lp-reply-line">Mirac: Hoş geldiniz meydana!</div>\n`;
+_ += `                <div class="lp-bubble">Merhaba! Sesli odaya katılabilir miyim?</div>\n`;
+_ += `                <div class="lp-reactions"><span class="lp-reaction mine">👍 2</span><span class="lp-reaction">🎉 1</span></div>\n`;
+_ += `              </div>\n`;
+_ += `            </div>\n`;
+_ += `            <div class="lp-msg">\n`;
+_ += `              <div class="lp-avatar g2"></div>\n`;
+_ += `              <div class="lp-msg-body">\n`;
+_ += `                <div class="lp-msg-name">Mirac <span>bugün 20:15</span></div>\n`;
+_ += `                <div class="lp-bubble">Tabii, buyur gel — mikrofon açık 🎤</div>\n`;
+_ += `              </div>\n`;
+_ += `            </div>\n`;
+_ += `            <div class="lp-msg">\n`;
+_ += `              <div class="lp-avatar g3"></div>\n`;
+_ += `              <div class="lp-msg-body">\n`;
+_ += `                <div class="lp-msg-name">Ayşe <span>bugün 20:16</span></div>\n`;
+_ += `                <div class="lp-bubble">Ben de geldim! Ekran okuyucuyla her şey tertemiz okunuyor 👏</div>\n`;
+_ += `              </div>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `          <div class="lp-composer"><span>Mesaj gönder…</span><span class="lp-send">Gönder</span></div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ÖZELLİK 1: sohbet -->\n`;
+_ += `    <section class="lp-feature">\n`;
+_ += `      <div class="lp-feature-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot rose"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div class="lp-chat">\n`;
+_ += `            <div class="lp-msg">\n`;
+_ += `              <div class="lp-avatar g2"></div>\n`;
+_ += `              <div class="lp-msg-body">\n`;
+_ += `                <div class="lp-msg-name">Deniz</div>\n`;
+_ += `                <div class="lp-bubble">Yeni kanal açtım: #kitap-kurdu 📚</div>\n`;
+_ += `                <div class="lp-reactions"><span class="lp-reaction mine">📚 3</span><span class="lp-reaction">❤️ 1</span></div>\n`;
+_ += `              </div>\n`;
+_ += `            </div>\n`;
+_ += `            <div class="lp-msg">\n`;
+_ += `              <div class="lp-avatar"></div>\n`;
+_ += `              <div class="lp-msg-body">\n`;
+_ += `                <div class="lp-msg-name">Selin</div>\n`;
+_ += `                <div class="lp-bubble">Gönderilere tepki verdim, yanıtladım — sohbet akıyor!</div>\n`;
+_ += `              </div>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-feature-text">\n`;
+_ += `        <h2>Sohbetlerini daha eğlenceli hale getir</h2>\n`;
+_ += `        <p>Gönderilere tepki ver, yanıtla, bahset. Mesaj menüsüyle kopyala, düzenle, sil. Her şey ekran okuyucularla uyumlu, klavyeyle gezilebilir.</p>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ÖZELLİK 2: sesli odalar -->\n`;
+_ += `    <section class="lp-feature alt rev">\n`;
+_ += `      <div class="lp-feature-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div class="lp-voice">\n`;
+_ += `            <div class="lp-voice-channel">🔊 Genel Sesli Oda</div>\n`;
+_ += `            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar" style="width:1.6em;height:1.6em;"></div> Selin <span>konuşuyor…</span></div>\n`;
+_ += `            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar g2" style="width:1.6em;height:1.6em;"></div> Mirac <span>dinliyor</span></div>\n`;
+_ += `            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar g3" style="width:1.6em;height:1.6em;"></div> Ayşe <span>dinliyor</span></div>\n`;
+_ += `            <div class="lp-voice-user"><span class="lp-status off"></span><div class="lp-avatar" style="width:1.6em;height:1.6em;background:#ffffff22;"></div> <span>Deniz (bağlantı bekliyor)</span></div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-feature-text">\n`;
+_ += `        <h2>Müsait olduğunda gir, arama yapmana gerek yok</h2>\n`;
+_ += `        <p>Sesli odalara tek tıkla katıl: kanal listesinden hangi oda canlı gör, kimin konuştuğunu anında anla. İster mikrofon aç, ister sadece dinle.</p>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ÖZELLİK 3: erişilebilirlik -->\n`;
+_ += `    <section class="lp-feature amber">\n`;
+_ += `      <div class="lp-feature-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div class="lp-a11y">\n`;
+_ += `            <div class="lp-a11y-row focus">Klavyeyle gezinme <span class="lp-key">Tab</span></div>\n`;
+_ += `            <div class="lp-a11y-row">Yüksek kontrast <span class="lp-toggle"></span></div>\n`;
+_ += `            <div class="lp-a11y-row">Büyük yazı <span class="lp-toggle"></span></div>\n`;
+_ += `            <div class="lp-a11y-row">Ekran okuyucu etiketleri <span class="lp-toggle"></span></div>\n`;
+_ += `            <div class="lp-a11y-row">Hareketi azalt <span class="lp-toggle off"></span></div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-feature-text">\n`;
+_ += `        <h2>Herkes için erişilebilir</h2>\n`;
+_ += `        <p>Engelsiz Meydan'ın adı işi: klavye kısayolları, ekran okuyucu uyumu, anlaşılır kontrast ve büyütülebilir yazılar. Engelsiz bir meydan, hep birlikte.</p>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ÖZELLİK 4: gruplar -->\n`;
+_ += `    <section class="lp-feature rev">\n`;
+_ += `      <div class="lp-feature-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div class="lp-groups">\n`;
+_ += `            <div class="lp-group-card">\n`;
+_ += `              <div class="lp-group-icon"></div>\n`;
+_ += `              <div class="lp-group-info"><b>Engelsiz Meydan</b><span>ana meydan · sohbet</span></div>\n`;
+_ += `              <span class="lp-online-pill">● 12 çevrimiçi</span>\n`;
+_ += `            </div>\n`;
+_ += `            <div class="lp-group-card">\n`;
+_ += `              <div class="lp-group-icon b"></div>\n`;
+_ += `              <div class="lp-group-info"><b>Kitap Kurdu</b><span>kitap · kanal</span></div>\n`;
+_ += `              <span class="lp-online-pill">● 4 çevrimiçi</span>\n`;
+_ += `            </div>\n`;
+_ += `            <div class="lp-group-card">\n`;
+_ += `              <div class="lp-group-icon c"></div>\n`;
+_ += `              <div class="lp-group-info"><b>Teknoloji Sohbeti</b><span>yazılım · haber</span></div>\n`;
+_ += `              <span class="lp-online-pill">● 8 çevrimiçi</span>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-feature-text">\n`;
+_ += `        <h2>Topluluğunu bul, kanallara katıl</h2>\n`;
+_ += `        <p>Keşfet listesinden ilgi alanına göre grup seç: kitap, teknoloji, oyun, müzik… Her grubun kanalları, üyeleri ve canlı odaları var.</p>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ÖZELLİK 5: platformlar -->\n`;
+_ += `    <section class="lp-feature alt">\n`;
+_ += `      <div class="lp-feature-art">\n`;
+_ += `        <div class="lp-window">\n`;
+_ += `          <div class="lp-window-bar"><span class="lp-dot rose"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
+_ += `          <div style="padding:1em;">\n`;
+_ += `            <div class="lp-platforms">\n`;
+_ += `              <span class="lp-platform">🖥 Masaüstü uygulama</span>\n`;
+_ += `              <span class="lp-platform">📱 Mobil tarayıcı</span>\n`;
+_ += `              <span class="lp-platform">💻 Tarayıcı</span>\n`;
+_ += `              <span class="lp-platform">🎧 Sesli sohbet</span>\n`;
+_ += `              <span class="lp-platform">📹 Görüntülü buluşma</span>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-feature-text">\n`;
+_ += `        <h2>Nerede oynarsan oyna, burada takıl</h2>\n`;
+_ += `        <p>Masaüstünde, telefonunda ya da tarayıcıda — aynı hesapla, aynı sohbetler. Bildirimler her yerde seninle.</p>\n`;
+_ += `      </div>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ALT CTA -->\n`;
+_ += `    <section class="lp-cta">\n`;
+_ += `      <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>\n`;
+_ += `      <button class="lp-btn lp-btn-primary" onclick="Components.Landing.Login()">Hemen Katıl</button>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ALT BİLGİ -->\n`;
+_ += `    <div class="lp-footer">\n`;
+_ += `      <div class="lp-footer-col">\n`;
+_ += `        <div class="lp-footer-brand"><img src="/_logo.svg" alt="Engelsiz Meydan"/> Engelsiz Meydan</div>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">engelsizforum.com</a>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-footer-col">\n`;
+_ += `        <b>Ürün</b>\n`;
+_ += `        <a href="/-tr/~market/">Market</a>\n`;
+_ += `        <a href="/">Keşfet</a>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-footer-col">\n`;
+_ += `        <b>Topluluk</b>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Forum</a>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Sosyal Medya</a>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="lp-footer-col">\n`;
+_ += `        <b>Kaynaklar</b>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Destek</a>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Hakkında</a>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `  </div>\n`;
+
+_ += `  <!-- Tarayıcıda Aç -> giriş sayfası -->\n`;
+_ += `  <div id="landing-auth" style="display:none">\n`;
+
+_ += `    <style>\n`;
+_ += `      #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }\n`;
+_ += `      #landing-auth .la-card{\n`;
+_ += `        width:100%; max-width:480px;\n`;
+_ += `        background:#1d1a15; border:1px solid #ffffff12; border-radius:1em;\n`;
+_ += `        padding:2em 1.6em; box-shadow:0 18px 60px #0008;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-brand{ display:flex; align-items:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }\n`;
+_ += `      #landing-auth .la-brand img{ width:2em; height:2em; }\n`;
+_ += `      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; }\n`;
+_ += `      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; }\n`;
+_ += `      #landing-auth .la-providers{ display:flex; flex-direction:column; gap:.5em; }\n`;
+_ += `      #landing-auth .la-provider{\n`;
+_ += `        display:flex; align-items:center; justify-content:center; gap:.6em;\n`;
+_ += `        background:#EEE; color:#222; border-radius:.4em; padding:.7em .8em;\n`;
+_ += `        font-size:.9em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-provider:hover{ background:#fff; }\n`;
+_ += `      #landing-auth .la-divider{\n`;
+_ += `        display:flex; align-items:center; gap:.7em; margin:1em 0 .9em;\n`;
+_ += `        color:#b9b2a4; font-size:.75em; text-transform:uppercase; letter-spacing:.06em;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-divider:before,\n`;
+_ += `      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:#ffffff1a; }\n`;
+_ += `      #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }\n`;
+_ += `      #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-field > label b{ color:#f0708d; }\n`;
+_ += `      #landing-auth .la-field input{\n`;
+_ += `        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;\n`;
+_ += `        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F2B233; border-color:transparent; }\n`;
+_ += `      #landing-auth .la-pass-wrap{ position:relative; }\n`;
+_ += `      #landing-auth .la-pass-wrap input{ padding-right:2.8em; }\n`;
+_ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }\n`;
+_ += `      #landing-auth .la-eye:hover{ opacity:1; }\n`;
+_ += `      #landing-auth .la-submit{\n`;
+_ += `        width:100%; background:#F2B233; color:#241a04; border:0; border-radius:.5em;\n`;
+_ += `        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-submit:hover{ filter:brightness(1.08); }\n`;
+_ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-switch a{ color:#F2B233; cursor:pointer; font-weight:700; }\n`;
+_ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }\n`;
+_ += `      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }\n`;
+_ += `      #landing-auth .la-back a:hover{ color:#f7f2e8; }\n`;
+_ += `      #landing-auth [login-verify-box]{\n`;
+_ += `        background:#131210; border:1px solid #ffffff12; border-radius:.6em;\n`;
+_ += `        padding:.8em; margin-top:.6em;\n`;
+_ += `      }\n`;
+_ += `    </style>\n`;
+
+_ += `    <div class="la-card">\n`;
+_ += `      <div class="la-brand"><img src="/_logo.svg" alt="Engelsiz Meydan logo"/> Engelsiz Meydan</div>\n`;
+_ += `      <h2 id="la-title">Tekrar hoş geldin!</h2>\n`;
+_ += `      <p class="la-sub" id="la-sub">Seni tekrar gördüğümüze sevindik!</p>\n`;
+
+_ += `      <div class="la-providers">\n`;
+_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target="_top" class="la-provider">\n`;
+_ += `          <svg style="height:20px;width:20px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
+_ += `          Google ile Oturum Aç\n`;
+_ += `        </a>\n`;
+_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target="_top" class="la-provider">\n`;
+_ += `          <svg style="height:20px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"/></svg>\n`;
+_ += `          Kick ile Oturum Aç\n`;
+_ += `        </a>\n`;
+_ += `        <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">\n`;
+_ += `          <div documenter-icon="qr"></div>\n`;
+_ += `          QR ile Oturum Aç\n`;
+_ += `        </div>\n`;
+_ += `        <a onclick="Button.loader(this)" hide-not-electron down href="https://${ location.host }" target="_blank" class="la-provider">\n`;
+_ += `          <img src="/_logo.svg" style="height:20px;">\n`;
+_ += `          Engelsiz Meydan Web ile Oturum Aç\n`;
+_ += `        </a>\n`;
+_ += `      </div>\n`;
+
+_ += `      <div class="la-divider"><span>veya e-posta ile</span></div>\n`;
+
+_ += `      <form login-form autocomplete="on" method="post" topluyo-form api="/!api/user/login"\n`;
+_ += `        ondone="\n`;
+_ += `          if(response.message=='login success'){\n`;
+_ += `            const formData = new URLSearchParams();\n`;
+_ += `            formData.append('access', response.data);\n`;
+_ += `            fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'})\n`;
+_ += `              .then(r=>{ if(!r.ok) throw new Error('Access endpoint HTTP '+r.status); return r.json() })\n`;
+_ += `              .then(()=>{\n`;
+_ += `                Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `                history.pushState({}, 'Engelsiz Meydan');\n`;
+_ += `                Route.connectDirect();\n`;
+_ += `              })\n`;
+_ += `              .catch(err=>{ console.error(err); documenter.alert.error(Lang('error')) });\n`;
+_ += `          } else if(response.message=='email sended'){\n`;
+_ += `            $('[login-verify-box]').style.display='flex';\n`;
+_ += `            documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');\n`;
+_ += `          } else if((response.message||'').includes('not verified')){\n`;
+_ += `            $('[login-verify-box]').style.display='flex';\n`;
+_ += `            documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');\n`;
+_ += `          } else {\n`;
+_ += `            documenter.alert.status(response);\n`;
+_ += `          }\n`;
+_ += `        "\n`;
+_ += `      >\n`;
+_ += `        <input type="number" name="ref" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+
+_ += `        <div class="la-field" login-register-only style="display:none">\n`;
+_ += `          <label>Görünen Ad <b>*</b></label>\n`;
+_ += `          <input name="name" autocomplete="name">\n`;
+_ += `        </div>\n`;
+_ += `        <div class="la-field" login-register-only style="display:none">\n`;
+_ += `          <label>Kullanıcı Adı <b>*</b></label>\n`;
+_ += `          <input name="nick" autocomplete="username">\n`;
+_ += `        </div>\n`;
+
+_ += `        <div class="la-field">\n`;
+_ += `          <label for="la-email">E-posta <b>*</b></label>\n`;
+_ += `          <input id="la-email" name="email" autocomplete="username">\n`;
+_ += `        </div>\n`;
+
+_ += `        <div class="la-field">\n`;
+_ += `          <label for="la-pass">Şifre <b>*</b></label>\n`;
+_ += `          <div class="la-pass-wrap">\n`;
+_ += `            <input id="la-pass" name="pass" type="password" autocomplete="current-password">\n`;
+_ += `            <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+
+_ += `        <button class="la-submit" login-submit topluyo-form-confirm-button type="button">Giriş Yap</button>\n`;
+
+_ += `        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <a onclick="Components.Landing.AuthMode('register')">Kaydol</a></div>\n`;
+
+_ += `        <div login-verify-box flex-y gap style="display:none">\n`;
+_ += `          <div muted>E-posta doğrulama kodu</div>\n`;
+_ += `          <div flex-x gap>\n`;
+_ += `            <input name="verify_code" placeholder="Doğrulama kodu..." style="flex:1">\n`;
+_ += `            <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{\n`;
+_ += `              if(e.status=='success'){\n`;
+_ += `                const formData = new URLSearchParams();\n`;
+_ += `                formData.append('access', e.data);\n`;
+_ += `                return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{\n`;
+_ += `                  Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `                  Route.connectDirect();\n`;
+_ += `                });\n`;
+_ += `              }\n`;
+_ += `              documenter.alert.status(e);\n`;
+_ += `            }))">Doğrula</button>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </form>\n`;
+
+_ += `      <div class="la-back"><a onclick="Components.Landing.ShowMarketing()">← Tanıtıma dön</a></div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 
 
-_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
-_ += `    <h2>${ Lang("connect with meet code") }</h2>\n`;
-_ += `    <div flex-x="" center="" gap="">\n`;
-_ += `      <input connect-with-meet-code-input type="text" placeholder="${ Lang('meet code') }" random-input-value="">\n`;
-_ += `      <button connect-with-meet-code-button>${ Lang("connect meet") }</button>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `    <!--\n`;
-_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
-
-_ += `    <div>\n`;
-_ += `      <h2 flex-cx gap padding>\n`;
-_ += `        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 360 360" width="360" height="360" style="width:3em;height:3em;">\n`;
-_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-19.84765625 66.15625 C-21.28428203 70.46612735 -19.67036463 73.65728071 -18.22265625 77.78125 C-17.92069336 78.64556641 -17.61873047 79.50988281 -17.30761719 80.40039062 C-12.58354665 93.26768575 -6.36282664 107.32792822 2.15234375 118.15625 C5.56362568 117.01915602 5.74402603 116.64085394 7.38671875 113.6484375 C7.79253174 112.91665283 8.19834473 112.18486816 8.61645508 111.4309082 C9.04079834 110.639021 9.4651416 109.84713379 9.90234375 109.03125 C10.34408936 108.21809326 10.78583496 107.40493652 11.2409668 106.56713867 C17.6519477 94.64706654 23.8990851 82.37261326 27.15234375 69.15625 C26.65734375 67.67125 26.65734375 67.67125 26.15234375 66.15625 C12.66740858 61.09158347 -6.36272108 61.09158347 -19.84765625 66.15625 Z " fill="#010101" transform="translate(176.84765625,0.84375)"/>\n`;
-_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-32.84765625 25.15625 C-35.93559367 29.37335857 -38.31528307 33.84421294 -40.59765625 38.53125 C-41.30306202 39.96500291 -42.00880005 41.39859238 -42.71484375 42.83203125 C-43.07030273 43.55600098 -43.42576172 44.2799707 -43.79199219 45.02587891 C-44.77506851 47.00976512 -45.77831854 48.98133408 -46.79296875 50.94921875 C-50.89505688 58.93716735 -54.63648541 67.04809126 -58.22265625 75.28125 C-58.65175293 76.26552979 -59.08084961 77.24980957 -59.52294922 78.26391602 C-60.65321726 80.88609275 -61.75571337 83.5179362 -62.84765625 86.15625 C-63.26789063 87.14109375 -63.688125 88.1259375 -64.12109375 89.140625 C-65.25245856 93.83639723 -65.14264476 98.46941828 -65.09765625 103.28125 C-65.09088867 104.3137085 -65.08412109 105.34616699 -65.07714844 106.40991211 C-64.9808879 113.50241072 -64.56880482 120.25164238 -62.84765625 127.15625 C-62.6259375 128.12820312 -62.40421875 129.10015625 -62.17578125 130.1015625 C-56.35625722 152.88554809 -45.8886694 176.02926841 -32.7109375 195.49243164 C-31.84765625 197.15625 -31.84765625 197.15625 -32.16015625 200.03125 C-34.02904084 203.49214738 -36.01516474 206.85310234 -38.08203125 210.19921875 C-40.07854102 213.54293092 -41.90987653 216.96113031 -43.72265625 220.40625 C-52.93204534 237.80856345 -63.1184722 254.33663621 -74.84765625 270.15625 C-76.18909158 272.00456357 -77.52273617 273.85856221 -78.84765625 275.71875 C-79.71390625 276.92724609 -79.71390625 276.92724609 -80.59765625 278.16015625 C-82.02457097 280.04623008 -82.02457097 280.04623008 -81.84765625 282.15625 C-82.50765625 282.15625 -83.16765625 282.15625 -83.84765625 282.15625 C-84.17765625 283.47625 -84.50765625 284.79625 -84.84765625 286.15625 C-85.50765625 286.15625 -86.16765625 286.15625 -86.84765625 286.15625 C-87.17765625 287.47625 -87.50765625 288.79625 -87.84765625 290.15625 C-88.50765625 290.15625 -89.16765625 290.15625 -89.84765625 290.15625 C-91.11949747 291.75351539 -92.31466065 293.41211895 -93.47265625 295.09375 C-97.26589063 300.45707773 -101.3816409 305.34578134 -105.84765625 310.15625 C-102.4942894 312.07610095 -99.33356171 312.76812715 -95.54296875 313.4453125 C-94.31964844 313.66445313 -93.09632812 313.88359375 -91.8359375 314.109375 C-90.56105469 314.33109375 -89.28617188 314.5528125 -87.97265625 314.78125 C-86.70550781 315.01070313 -85.43835938 315.24015625 -84.1328125 315.4765625 C-78.62606887 316.44936264 -73.45488184 317.29476528 -67.84765625 317.15625 C-67.47640625 318.414375 -67.10515625 319.6725 -66.72265625 320.96875 C-65.64287132 324.58008812 -64.52736487 328.17830669 -63.3828125 331.76953125 C-63.12064941 332.59283936 -62.85848633 333.41614746 -62.58837891 334.2644043 C-62.06285862 335.91108776 -61.53527144 337.55711339 -61.00537109 339.20239258 C-59.42645721 344.15193549 -58.05602585 349.10306804 -56.84765625 354.15625 C-53.9634409 351.60520747 -52.31596617 348.71486843 -50.44140625 345.37109375 C-50.12009232 344.80220428 -49.79877838 344.23331482 -49.46772766 343.64718628 C-48.78009761 342.42929127 -48.09451346 341.21023926 -47.41079712 339.99014282 C-45.62359261 336.80219107 -43.82042671 333.62332683 -42.015625 330.4453125 C-41.47961922 329.50100121 -41.47961922 329.50100121 -40.93278503 328.53761292 C-37.54499979 322.58850094 -34.01028864 316.73590048 -30.38671875 310.92749023 C-27.85453739 306.85930323 -25.48126708 302.73184868 -23.17163086 298.53344727 C-20.76708855 294.21608999 -18.24061446 289.97062698 -15.72265625 285.71875 C-15.16296143 284.7709668 -14.6032666 283.82318359 -14.02661133 282.84667969 C-9.80386851 275.71599583 -5.50087803 268.63718633 -1.09912109 261.61547852 C1.30001937 258.14735074 1.30001937 258.14735074 2.15234375 254.15625 C2.81234375 254.15625 3.47234375 254.15625 4.15234375 254.15625 C4.41265381 254.86023926 4.67296387 255.56422852 4.94116211 256.28955078 C6.24750307 259.38147894 7.81096594 262.1413464 9.53125 265.0234375 C10.20091797 266.14919189 10.87058594 267.27494629 11.56054688 268.43481445 C12.27857989 269.6336658 12.99668011 270.8324769 13.71484375 272.03125 C14.44757933 273.26047386 15.18000001 274.48988549 15.91210938 275.71948242 C19.99258773 282.56752876 24.09867172 289.4001608 28.21240234 296.22827148 C31.15018512 301.11919556 33.9745844 306.07089354 36.79296875 311.03125 C45.05210245 325.51785884 53.51246348 339.89359051 62.15234375 354.15625 C64.64536625 351.6632275 64.6804703 350.22415298 65.33984375 346.78125 C66.89705821 339.55480164 69.29200216 332.7267673 71.81518555 325.78564453 C72.26631714 324.54016846 72.26631714 324.54016846 72.7265625 323.26953125 C73.13781372 322.15251831 73.13781372 322.15251831 73.55737305 321.01293945 C74.25406438 319.16376461 74.25406438 319.16376461 74.15234375 317.15625 C75.13589844 317.05828125 76.11945313 316.9603125 77.1328125 316.859375 C88.94274758 315.61106501 100.51672562 313.51044516 112.15234375 311.15625 C108.61429002 306.34043861 104.97247955 301.71282672 101.02734375 297.21875 C94.97058789 290.19287112 89.70060579 282.66552195 84.44482422 275.03173828 C82.80040562 272.64556079 81.13314266 270.27577385 79.46484375 267.90625 C78.93503906 267.14570313 78.40523437 266.38515625 77.859375 265.6015625 C76.57236631 263.75792992 75.27657419 261.92042437 73.9765625 260.0859375 C69.45303007 253.66867774 65.33621796 247.22039838 61.5625 240.32421875 C61.09714844 239.60878906 60.63179687 238.89335937 60.15234375 238.15625 C59.49234375 238.15625 58.83234375 238.15625 58.15234375 238.15625 C57.98412109 237.05216797 57.98412109 237.05216797 57.8125 235.92578125 C57.12683577 233.04923724 56.19563269 231.30712649 54.58984375 228.84375 C51.3806076 223.69817185 48.71331865 218.37271849 46.06665039 212.92529297 C44.26340257 209.25040282 42.37270716 205.83661517 40.02734375 202.46875 C39.40859375 201.375625 38.78984375 200.2825 38.15234375 199.15625 C39.31971515 195.15660219 41.46717489 191.57837604 43.453125 187.9296875 C44.1074606 186.72007303 44.76175615 185.5104369 45.41601562 184.30078125 C46.43495031 182.42465527 47.45507393 180.54918609 48.47631836 178.67431641 C62.64016557 152.63768033 78.58018641 118.22427171 70.12890625 87.76953125 C68.76892065 83.75725029 66.9923784 79.9665061 65.15234375 76.15625 C64.44310106 74.6103877 63.73617116 73.06346272 63.03125 71.515625 C60.80998691 66.69339573 58.49510972 61.92041177 56.15234375 57.15625 C55.79849609 56.4334082 55.44464844 55.71056641 55.08007812 54.96582031 C53.11397266 50.95770513 51.11637831 46.96734134 49.08447266 42.9921875 C48.17984154 41.21041014 47.29659331 39.41782664 46.4140625 37.625 C40.56683531 26.11873224 33.25269573 16.37751945 20.80859375 11.97265625 C-0.35912435 5.65295529 -17.54768061 9.14354257 -32.84765625 25.15625 Z " fill="#FAFAFA" transform="translate(176.84765625,0.84375)"/>\n`;
-_ += `          <path d="M0 0 C-1.80482054 13.39366822 -6.11773888 24.88315483 -12 37 C-12.61875 38.29744141 -12.61875 38.29744141 -13.25 39.62109375 C-16.49109126 46.2845215 -20.17612484 52.65617646 -24 59 C-24.41540039 59.69125977 -24.83080078 60.38251953 -25.25878906 61.09472656 C-26.60074244 63.31895328 -27.95468313 65.53542741 -29.3125 67.75 C-29.74522217 68.46623535 -30.17794434 69.1824707 -30.6237793 69.92041016 C-31.69421776 71.64888259 -32.84065169 73.3298602 -34 75 C-34.66 75 -35.32 75 -36 75 C-37.3245153 73.06990676 -38.5589053 71.07766603 -39.75 69.0625 C-40.46856023 67.85848341 -41.18862005 66.65536054 -41.91015625 65.453125 C-42.26480957 64.86080078 -42.61946289 64.26847656 -42.98486328 63.65820312 C-44.31191008 61.49050186 -45.74078856 59.40177678 -47.1875 57.3125 C-50.2646408 52.75500497 -52.61869921 47.94636755 -55 43 C-55.41121094 42.20851562 -55.82242188 41.41703125 -56.24609375 40.6015625 C-62.91621978 27.76001146 -67.42888258 14.21676692 -70 0 C-48.25175408 -9.94422414 -21.74688283 -10.4353174 0 0 Z M-58 5 C-59.43662578 9.30987735 -57.82270838 12.50103071 -56.375 16.625 C-56.07303711 17.48931641 -55.77107422 18.35363281 -55.45996094 19.24414062 C-50.7358904 32.11143575 -44.51517039 46.17167822 -36 57 C-32.58871807 55.86290602 -32.40831772 55.48460394 -30.765625 52.4921875 C-30.35981201 51.76040283 -29.95399902 51.02861816 -29.53588867 50.2746582 C-29.11154541 49.482771 -28.68720215 48.69088379 -28.25 47.875 C-27.80825439 47.06184326 -27.36650879 46.24868652 -26.91137695 45.41088867 C-20.50039605 33.49081654 -14.25325865 21.21636326 -11 8 C-11.495 6.515 -11.495 6.515 -12 5 C-25.48493517 -0.06466653 -44.51506483 -0.06466653 -58 5 Z " fill="#F9F9F9" transform="translate(215,62)"/>\n`;
-_ += `        </svg>  \n`;
-_ += `        Tüm Türkiye'nin Başı Sağ Olsun\n`;
-_ += `      </h2>\n`;
-_ += `      <div flex-cx padding>\n`;
-_ += `        Kahramanmaraş’ta ve Şanlıurfa’da gerçekleşen şiddet olaylarından derin üzüntü duymaktayız. \n`;
-_ += `        Devletimizin, çocuklarımızı koruma konusunda en sert şekilde gerekli işlemleri yapmasını istiyoruz. \n`;
-_ += `        Canını siper eden kahraman öğretmenimiz, şehidimiz Ayla Kara’ya Allah’tan rahmet; yakınlarına başsağlığı diliyoruz.\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
+_ += `<div page="explore" view="Explore.Index" id="explore-home">\n`;
 
 
-_ += `  </div>\n`;
-_ += `    -->  \n`;
+_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
+_ += `    <h2>${ Lang("connect with meet code") }</h2>\n`;
+_ += `    <div flex-x="" center="" gap="">\n`;
+_ += `      <input connect-with-meet-code-input type="text" placeholder="${ Lang('meet code') }" random-input-value="">\n`;
+_ += `      <button connect-with-meet-code-button>${ Lang("connect meet") }</button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `    <!--\n`;
+_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
+
+_ += `    <div>\n`;
+_ += `      <h2 flex-cx gap padding>\n`;
+_ += `        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 360 360" width="360" height="360" style="width:3em;height:3em;">\n`;
+_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-19.84765625 66.15625 C-21.28428203 70.46612735 -19.67036463 73.65728071 -18.22265625 77.78125 C-17.92069336 78.64556641 -17.61873047 79.50988281 -17.30761719 80.40039062 C-12.58354665 93.26768575 -6.36282664 107.32792822 2.15234375 118.15625 C5.56362568 117.01915602 5.74402603 116.64085394 7.38671875 113.6484375 C7.79253174 112.91665283 8.19834473 112.18486816 8.61645508 111.4309082 C9.04079834 110.639021 9.4651416 109.84713379 9.90234375 109.03125 C10.34408936 108.21809326 10.78583496 107.40493652 11.2409668 106.56713867 C17.6519477 94.64706654 23.8990851 82.37261326 27.15234375 69.15625 C26.65734375 67.67125 26.65734375 67.67125 26.15234375 66.15625 C12.66740858 61.09158347 -6.36272108 61.09158347 -19.84765625 66.15625 Z " fill="#010101" transform="translate(176.84765625,0.84375)"/>\n`;
+_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-32.84765625 25.15625 C-35.93559367 29.37335857 -38.31528307 33.84421294 -40.59765625 38.53125 C-41.30306202 39.96500291 -42.00880005 41.39859238 -42.71484375 42.83203125 C-43.07030273 43.55600098 -43.42576172 44.2799707 -43.79199219 45.02587891 C-44.77506851 47.00976512 -45.77831854 48.98133408 -46.79296875 50.94921875 C-50.89505688 58.93716735 -54.63648541 67.04809126 -58.22265625 75.28125 C-58.65175293 76.26552979 -59.08084961 77.24980957 -59.52294922 78.26391602 C-60.65321726 80.88609275 -61.75571337 83.5179362 -62.84765625 86.15625 C-63.26789063 87.14109375 -63.688125 88.1259375 -64.12109375 89.140625 C-65.25245856 93.83639723 -65.14264476 98.46941828 -65.09765625 103.28125 C-65.09088867 104.3137085 -65.08412109 105.34616699 -65.07714844 106.40991211 C-64.9808879 113.50241072 -64.56880482 120.25164238 -62.84765625 127.15625 C-62.6259375 128.12820312 -62.40421875 129.10015625 -62.17578125 130.1015625 C-56.35625722 152.88554809 -45.8886694 176.02926841 -32.7109375 195.49243164 C-31.84765625 197.15625 -31.84765625 197.15625 -32.16015625 200.03125 C-34.02904084 203.49214738 -36.01516474 206.85310234 -38.08203125 210.19921875 C-40.07854102 213.54293092 -41.90987653 216.96113031 -43.72265625 220.40625 C-52.93204534 237.80856345 -63.1184722 254.33663621 -74.84765625 270.15625 C-76.18909158 272.00456357 -77.52273617 273.85856221 -78.84765625 275.71875 C-79.71390625 276.92724609 -79.71390625 276.92724609 -80.59765625 278.16015625 C-82.02457097 280.04623008 -82.02457097 280.04623008 -81.84765625 282.15625 C-82.50765625 282.15625 -83.16765625 282.15625 -83.84765625 282.15625 C-84.17765625 283.47625 -84.50765625 284.79625 -84.84765625 286.15625 C-85.50765625 286.15625 -86.16765625 286.15625 -86.84765625 286.15625 C-87.17765625 287.47625 -87.50765625 288.79625 -87.84765625 290.15625 C-88.50765625 290.15625 -89.16765625 290.15625 -89.84765625 290.15625 C-91.11949747 291.75351539 -92.31466065 293.41211895 -93.47265625 295.09375 C-97.26589063 300.45707773 -101.3816409 305.34578134 -105.84765625 310.15625 C-102.4942894 312.07610095 -99.33356171 312.76812715 -95.54296875 313.4453125 C-94.31964844 313.66445313 -93.09632812 313.88359375 -91.8359375 314.109375 C-90.56105469 314.33109375 -89.28617188 314.5528125 -87.97265625 314.78125 C-86.70550781 315.01070313 -85.43835938 315.24015625 -84.1328125 315.4765625 C-78.62606887 316.44936264 -73.45488184 317.29476528 -67.84765625 317.15625 C-67.47640625 318.414375 -67.10515625 319.6725 -66.72265625 320.96875 C-65.64287132 324.58008812 -64.52736487 328.17830669 -63.3828125 331.76953125 C-63.12064941 332.59283936 -62.85848633 333.41614746 -62.58837891 334.2644043 C-62.06285862 335.91108776 -61.53527144 337.55711339 -61.00537109 339.20239258 C-59.42645721 344.15193549 -58.05602585 349.10306804 -56.84765625 354.15625 C-53.9634409 351.60520747 -52.31596617 348.71486843 -50.44140625 345.37109375 C-50.12009232 344.80220428 -49.79877838 344.23331482 -49.46772766 343.64718628 C-48.78009761 342.42929127 -48.09451346 341.21023926 -47.41079712 339.99014282 C-45.62359261 336.80219107 -43.82042671 333.62332683 -42.015625 330.4453125 C-41.47961922 329.50100121 -41.47961922 329.50100121 -40.93278503 328.53761292 C-37.54499979 322.58850094 -34.01028864 316.73590048 -30.38671875 310.92749023 C-27.85453739 306.85930323 -25.48126708 302.73184868 -23.17163086 298.53344727 C-20.76708855 294.21608999 -18.24061446 289.97062698 -15.72265625 285.71875 C-15.16296143 284.7709668 -14.6032666 283.82318359 -14.02661133 282.84667969 C-9.80386851 275.71599583 -5.50087803 268.63718633 -1.09912109 261.61547852 C1.30001937 258.14735074 1.30001937 258.14735074 2.15234375 254.15625 C2.81234375 254.15625 3.47234375 254.15625 4.15234375 254.15625 C4.41265381 254.86023926 4.67296387 255.56422852 4.94116211 256.28955078 C6.24750307 259.38147894 7.81096594 262.1413464 9.53125 265.0234375 C10.20091797 266.14919189 10.87058594 267.27494629 11.56054688 268.43481445 C12.27857989 269.6336658 12.99668011 270.8324769 13.71484375 272.03125 C14.44757933 273.26047386 15.18000001 274.48988549 15.91210938 275.71948242 C19.99258773 282.56752876 24.09867172 289.4001608 28.21240234 296.22827148 C31.15018512 301.11919556 33.9745844 306.07089354 36.79296875 311.03125 C45.05210245 325.51785884 53.51246348 339.89359051 62.15234375 354.15625 C64.64536625 351.6632275 64.6804703 350.22415298 65.33984375 346.78125 C66.89705821 339.55480164 69.29200216 332.7267673 71.81518555 325.78564453 C72.26631714 324.54016846 72.26631714 324.54016846 72.7265625 323.26953125 C73.13781372 322.15251831 73.13781372 322.15251831 73.55737305 321.01293945 C74.25406438 319.16376461 74.25406438 319.16376461 74.15234375 317.15625 C75.13589844 317.05828125 76.11945313 316.9603125 77.1328125 316.859375 C88.94274758 315.61106501 100.51672562 313.51044516 112.15234375 311.15625 C108.61429002 306.34043861 104.97247955 301.71282672 101.02734375 297.21875 C94.97058789 290.19287112 89.70060579 282.66552195 84.44482422 275.03173828 C82.80040562 272.64556079 81.13314266 270.27577385 79.46484375 267.90625 C78.93503906 267.14570313 78.40523437 266.38515625 77.859375 265.6015625 C76.57236631 263.75792992 75.27657419 261.92042437 73.9765625 260.0859375 C69.45303007 253.66867774 65.33621796 247.22039838 61.5625 240.32421875 C61.09714844 239.60878906 60.63179687 238.89335937 60.15234375 238.15625 C59.49234375 238.15625 58.83234375 238.15625 58.15234375 238.15625 C57.98412109 237.05216797 57.98412109 237.05216797 57.8125 235.92578125 C57.12683577 233.04923724 56.19563269 231.30712649 54.58984375 228.84375 C51.3806076 223.69817185 48.71331865 218.37271849 46.06665039 212.92529297 C44.26340257 209.25040282 42.37270716 205.83661517 40.02734375 202.46875 C39.40859375 201.375625 38.78984375 200.2825 38.15234375 199.15625 C39.31971515 195.15660219 41.46717489 191.57837604 43.453125 187.9296875 C44.1074606 186.72007303 44.76175615 185.5104369 45.41601562 184.30078125 C46.43495031 182.42465527 47.45507393 180.54918609 48.47631836 178.67431641 C62.64016557 152.63768033 78.58018641 118.22427171 70.12890625 87.76953125 C68.76892065 83.75725029 66.9923784 79.9665061 65.15234375 76.15625 C64.44310106 74.6103877 63.73617116 73.06346272 63.03125 71.515625 C60.80998691 66.69339573 58.49510972 61.92041177 56.15234375 57.15625 C55.79849609 56.4334082 55.44464844 55.71056641 55.08007812 54.96582031 C53.11397266 50.95770513 51.11637831 46.96734134 49.08447266 42.9921875 C48.17984154 41.21041014 47.29659331 39.41782664 46.4140625 37.625 C40.56683531 26.11873224 33.25269573 16.37751945 20.80859375 11.97265625 C-0.35912435 5.65295529 -17.54768061 9.14354257 -32.84765625 25.15625 Z " fill="#FAFAFA" transform="translate(176.84765625,0.84375)"/>\n`;
+_ += `          <path d="M0 0 C-1.80482054 13.39366822 -6.11773888 24.88315483 -12 37 C-12.61875 38.29744141 -12.61875 38.29744141 -13.25 39.62109375 C-16.49109126 46.2845215 -20.17612484 52.65617646 -24 59 C-24.41540039 59.69125977 -24.83080078 60.38251953 -25.25878906 61.09472656 C-26.60074244 63.31895328 -27.95468313 65.53542741 -29.3125 67.75 C-29.74522217 68.46623535 -30.17794434 69.1824707 -30.6237793 69.92041016 C-31.69421776 71.64888259 -32.84065169 73.3298602 -34 75 C-34.66 75 -35.32 75 -36 75 C-37.3245153 73.06990676 -38.5589053 71.07766603 -39.75 69.0625 C-40.46856023 67.85848341 -41.18862005 66.65536054 -41.91015625 65.453125 C-42.26480957 64.86080078 -42.61946289 64.26847656 -42.98486328 63.65820312 C-44.31191008 61.49050186 -45.74078856 59.40177678 -47.1875 57.3125 C-50.2646408 52.75500497 -52.61869921 47.94636755 -55 43 C-55.41121094 42.20851562 -55.82242188 41.41703125 -56.24609375 40.6015625 C-62.91621978 27.76001146 -67.42888258 14.21676692 -70 0 C-48.25175408 -9.94422414 -21.74688283 -10.4353174 0 0 Z M-58 5 C-59.43662578 9.30987735 -57.82270838 12.50103071 -56.375 16.625 C-56.07303711 17.48931641 -55.77107422 18.35363281 -55.45996094 19.24414062 C-50.7358904 32.11143575 -44.51517039 46.17167822 -36 57 C-32.58871807 55.86290602 -32.40831772 55.48460394 -30.765625 52.4921875 C-30.35981201 51.76040283 -29.95399902 51.02861816 -29.53588867 50.2746582 C-29.11154541 49.482771 -28.68720215 48.69088379 -28.25 47.875 C-27.80825439 47.06184326 -27.36650879 46.24868652 -26.91137695 45.41088867 C-20.50039605 33.49081654 -14.25325865 21.21636326 -11 8 C-11.495 6.515 -11.495 6.515 -12 5 C-25.48493517 -0.06466653 -44.51506483 -0.06466653 -58 5 Z " fill="#F9F9F9" transform="translate(215,62)"/>\n`;
+_ += `        </svg>  \n`;
+_ += `        Tüm Türkiye'nin Başı Sağ Olsun\n`;
+_ += `      </h2>\n`;
+_ += `      <div flex-cx padding>\n`;
+_ += `        Kahramanmaraş’ta ve Şanlıurfa’da gerçekleşen şiddet olaylarından derin üzüntü duymaktayız. \n`;
+_ += `        Devletimizin, çocuklarımızı koruma konusunda en sert şekilde gerekli işlemleri yapmasını istiyoruz. \n`;
+_ += `        Canını siper eden kahraman öğretmenimiz, şehidimiz Ayla Kara’ya Allah’tan rahmet; yakınlarına başsağlığı diliyoruz.\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 
 
-
-
-
+_ += `  </div>\n`;
+_ += `    -->  \n`;
 
 
 
@@ -1097,13 +1610,28 @@ _ += `    -->  \n`;
 
 
 
-_ += `  <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">${ Lang("popular groups") }</h1> -->\n`;
-_ += `  <div fix padding>\n`;
+
+
+
+
+
+_ += `  <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">${ Lang("popular groups") }</h1> -->\n`;
+_ += `  <div fix padding>\n`;
 for (let [$i  , $group] of Object.entries($Base.get("populars",{}) )) {
-_ += `      ${ $Rendex["Explore.Item"]($group) }\n`;
+_ += `      ${ $Rendex["Explore.Item"]($group) }\n`;
 }
-_ += `  </div>\n`;
-_ += `</div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1121,75 +1649,75 @@ _ += `</div>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/Explore/Explore.Index.html -> #GoExplore 
 $Rendex["#GoExplore"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoExplore"];
 let _ = "";
-_ += `  <div view="Explore.Index">\n`;
-_ += `    <div fix padding>\n`;
+_ += `  <div view="Explore.Index">\n`;
+_ += `    <div fix padding>\n`;
 for (let [$i  , $group] of Object.entries($_ )) {
-_ += `        <a explore-index-group flex-x down\n`;
-_ += `          href="/${ $group['nick'] }" \n`;
-_ += `          in-content="group"  \n`;
-_ += `          is-live="${ $group['is_live'] }" \n`;
-_ += `          style="order:var(--order);--order:${ -$group['actives']*10000 - $group['readonly_member_count'] }"\n`;
-_ += `        >\n`;
+_ += `        <a explore-index-group flex-x down\n`;
+_ += `          href="/${ $group['nick'] }" \n`;
+_ += `          in-content="group"  \n`;
+_ += `          is-live="${ $group['is_live'] }" \n`;
+_ += `          style="order:var(--order);--order:${ -$group['actives']*10000 - $group['readonly_member_count'] }"\n`;
+_ += `        >\n`;
 if ($group['is_live']) {
-_ += `            <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $group['viewer_count'] })</span> </b>\n`;
+_ += `            <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $group['viewer_count'] })</span> </b>\n`;
 }
-_ += `          <div favicon style="font-size:82px;">\n`;
-_ += `            <img src="${ $group['image'] }" />\n`;
-_ += `          </div>\n`;
-_ += `          <div explore-index-group-box flex-y gap space>\n`;
-_ += `            <b explore-index-group-name>${ $group['name'] }</b>\n`;
-_ += `            <b explore-index-group-name mute>${ $group['description'] }</b>\n`;
-_ += `            <div style="font-size: .75em;">\n`;
+_ += `          <div favicon style="font-size:82px;">\n`;
+_ += `            <img src="${ $group['image'] }" />\n`;
+_ += `          </div>\n`;
+_ += `          <div explore-index-group-box flex-y gap space>\n`;
+_ += `            <b explore-index-group-name>${ $group['name'] }</b>\n`;
+_ += `            <b explore-index-group-name mute>${ $group['description'] }</b>\n`;
+_ += `            <div style="font-size: .75em;">\n`;
 if ($group['actives']!=0) {
-_ += `                <b style="color:var(--primary);">●</b>\n`;
-_ += `                <b x--explore-index-group-status>${ $group['actives'] } ${ Lang('online') }</b>\n`;
+_ += `                <b style="color:var(--primary);">●</b>\n`;
+_ += `                <b x--explore-index-group-status>${ $group['actives'] } ${ Lang('online') }</b>\n`;
 } else {
-_ += `                <b>●</b>\n`;
-_ += `                <b x--explore-index-group-status>${ $group['readonly_member_count'] } ${ Lang('member') }</b>\n`;
+_ += `                <b>●</b>\n`;
+_ += `                <b x--explore-index-group-status>${ $group['readonly_member_count'] } ${ Lang('member') }</b>\n`;
 }
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `        </a>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </a>\n`;
 }
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/Explore/Explore.Index.html -> Explore.Item 
 $Rendex["Explore.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Item"];
 let _ = "";
-_ += `  <a explore-index-group flex-x down\n`;
-_ += `    $on-del="populars.${ $_['id'] }"\n`;
-_ += `    href="${ base($_['nick']) }" \n`;
-_ += `    href-path="group"\n`;
-_ += `    href-data='${ attr(JSON.stringify($_)) }'\n`;
-_ += `    in-content="group"  \n`;
-_ += `    is-live="${ $_['is_live'] }" \n`;
-_ += `    group-background-image="${ attr($_['background']) }"\n`;
-_ += `    group-color="${ attr($_['color']) }" \n`;
-_ += `    group-name="${ attr($_['name']) }" \n`;
-_ += `    style="order:var(--order);--order:${ -$_['actives']*10000 - $_['readonly_member_count'] }"\n`;
-_ += `  >\n`;
+_ += `  <a explore-index-group flex-x down\n`;
+_ += `    $on-del="populars.${ $_['id'] }"\n`;
+_ += `    href="${ base($_['nick']) }" \n`;
+_ += `    href-path="group"\n`;
+_ += `    href-data='${ attr(JSON.stringify($_)) }'\n`;
+_ += `    in-content="group"  \n`;
+_ += `    is-live="${ $_['is_live'] }" \n`;
+_ += `    group-background-image="${ attr($_['background']) }"\n`;
+_ += `    group-color="${ attr($_['color']) }" \n`;
+_ += `    group-name="${ attr($_['name']) }" \n`;
+_ += `    style="order:var(--order);--order:${ -$_['actives']*10000 - $_['readonly_member_count'] }"\n`;
+_ += `  >\n`;
 if ($_['is_live']) {
-_ += `      <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $_['viewer_count'] })</span> </b>\n`;
+_ += `      <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $_['viewer_count'] })</span> </b>\n`;
 }
-_ += `    <div favicon style="font-size:82px;">\n`;
-_ += `      <img src="${ $_['image'] }" />\n`;
-_ += `    </div>\n`;
-_ += `    <div explore-index-group-box flex-y gap space>\n`;
-_ += `      <b explore-index-group-name>${ $_['name'] }</b>\n`;
-_ += `      <b explore-index-group-name mute>${ $_['description'] }</b>\n`;
-_ += `      <div style="font-size: .75em;">\n`;
+_ += `    <div favicon style="font-size:82px;">\n`;
+_ += `      <img src="${ $_['image'] }" />\n`;
+_ += `    </div>\n`;
+_ += `    <div explore-index-group-box flex-y gap space>\n`;
+_ += `      <b explore-index-group-name>${ $_['name'] }</b>\n`;
+_ += `      <b explore-index-group-name mute>${ $_['description'] }</b>\n`;
+_ += `      <div style="font-size: .75em;">\n`;
 if ($_['actives']!=0) {
-_ += `          <b style="color:var(--primary);">●</b>\n`;
-_ += `          <b x--explore-index-group-status>${ $_['actives'] } ${ Lang('online') }</b>\n`;
+_ += `          <b style="color:var(--primary);">●</b>\n`;
+_ += `          <b x--explore-index-group-status>${ $_['actives'] } ${ Lang('online') }</b>\n`;
 } else {
-_ += `          <b>●</b>\n`;
-_ += `          <b x--explore-index-group-status>${ $_['readonly_member_count'] } ${ Lang('member') }</b>\n`;
+_ += `          <b>●</b>\n`;
+_ += `          <b x--explore-index-group-status>${ $_['readonly_member_count'] } ${ Lang('member') }</b>\n`;
 }
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </a>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </a>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html
@@ -4330,48 +4858,45 @@ _ += `</div>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html
 $Rendex["ContextMenuUserProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserProfile"];
 let _ = "";
-_ += `<div id="user-profile-book" padding>\n`;
-_ += `  <div book flex-y style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
-_ += `    <div user-profile-actions></div>\n`;
+_ += `<div id="user-profile-book">\n`;
+_ += `  <div book flex-y user-profile-book-inner role="menu" aria-label="Kullanıcı menüsü">\n`;
+_ += `    <div user-profile-header></div>\n`;
 
-_ += `    <div class="context-menu-separator"></div>\n`;
-
-_ += `    <div padding flex-x center gap>\n`;
-_ += `      <img src="/_turbo.png" style="width: 1.5em;"/>\n`;
-_ += `      <div style="font-weight:bold;" $html="user.turbo">•••</div>\n`;
-_ += `      TURBO\n`;
-_ += `    </div>\n`;
-_ += `    <a onclick="Components.Book.hide()" href="/Turbo" in-content flex-x center gap hover padding style="background: linear-gradient(45deg, transparent, var(--primary));">\n`;
-_ += `      <img src="/_turbo.png" style="width: 1.5em;"/>\n`;
-_ += `      ${ Lang('get turbo') }\n`;
-_ += `    </a>\n`;
-
-_ += `    <div out-content flex-x center gap hover padding onclick="\n`;
-_ += `      Components.Book.hide()\n`;
-_ += `      Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
-_ += `    ">\n`;
-_ += `      <div documenter-icon="qr"></div>\n`;
-_ += `      ${ Lang('connect a device with qr') }\n`;
+_ += `    <div user-profile-box>\n`;
+_ += `      <div user-profile-actions></div>\n`;
 _ += `    </div>\n`;
 
-_ += `    <div flex-x center gap hover padding onclick="\n`;
-_ += `      document.documentElement.classList.toggle('theme-dark');\n`;
-_ += `      document.documentElement.classList.toggle('theme-light');\n`;
-_ += `      localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';\n`;
-_ += `    ">\n`;
-_ += `      <div flex-x>\n`;
-_ += `        <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.5em;height: 1.5em;" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></svg>\n`;
+_ += `    <div user-profile-box>\n`;
+_ += `      <div out-content flex-x center gap hover padding onclick="\n`;
+_ += `        Components.Book.hide()\n`;
+_ += `        Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
+_ += `      ">\n`;
+_ += `        <div documenter-icon="qr"></div>\n`;
+_ += `        ${ Lang('connect a device with qr') }\n`;
 _ += `      </div>\n`;
-_ += `      ${ Lang('change theme') }\n`;
+
+_ += `      <div flex-x center gap hover padding onclick="\n`;
+_ += `        document.documentElement.classList.toggle('theme-dark');\n`;
+_ += `        document.documentElement.classList.toggle('theme-light');\n`;
+_ += `        localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';\n`;
+_ += `      ">\n`;
+_ += `        <div flex-x>\n`;
+_ += `          <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.5em;height: 1.5em;" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></svg>\n`;
+_ += `        </div>\n`;
+_ += `        ${ Lang('change theme') }\n`;
+_ += `      </div>\n`;
+
+_ += `      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `        <div documenter-icon="settings"></div>\n`;
+_ += `        ${ Lang('settings') }\n`;
+_ += `      </div>\n`;
 _ += `    </div>\n`;
 
-_ += `    <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Profile'](),button:false})">\n`;
-_ += `      <div documenter-icon="settings"></div> \n`;
-_ += `      ${ Lang('settings') }\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap hover padding style="color:red;" onclick='User.logout()'>\n`;
-_ += `      <div documenter-icon="power"></div> \n`;
-_ += `      ${ Lang('logout') }\n`;
+_ += `    <div user-profile-box user-profile-box-danger>\n`;
+_ += `      <div flex-x center gap hover padding onclick='User.logout()'>\n`;
+_ += `        <div documenter-icon="power"></div>\n`;
+_ += `        ${ Lang('logout') }\n`;
+_ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;
@@ -4379,271 +4904,277 @@ _ += `</div>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html
 $Rendex["Form.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile"];
 let _ = "";
-_ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
-_ += `  <div tab-title></div>\n`;
-_ += `  <div tab-menus>\n`;
-_ += `    <div tab-menu><div documenter-icon="profile"></div>\n`;
+_ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
+_ += `  <div tab-title></div>\n`;
+_ += `  <div tab-menus>\n`;
+_ += `    <div tab-menu><div documenter-icon="profile"></div>\n`;
 
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('my profile') }</div>\n`;
-_ += `        <div muted>${ Lang('image,name,nick,about_me') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="socials"></div>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('accounts') }</div>\n`;
-_ += `        <div muted>${ Lang('social accounts') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="user_key"></div>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('security') }</div>\n`;
-_ += `        <div muted>${ Lang('email,2fa,password') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="visibility_lock"></div>${ Lang('permissions') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="dangerous"></div>${ Lang('blocked users') }</div>\n`;
-_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>${ Lang('devices' ) }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="notification"></div>${ Lang('notifications') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="shortcuts"></div>${ Lang('shortcuts') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="theme"></div>${ Lang('theme') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="console"></div>${ Lang('developer console') }</div>\n`;
-_ += `  </div>\n`;
-_ += `  <div tab-areas>\n`;
-_ += `    <div tab-area>\n`;
-_ += `      <topluyo-form \n`;
-_ += `        api="/!api/user/set/profile" \n`;
-_ += `        ondone="$Base.set('user.image',response.data.image);$Base.set('user.name',response.data.name);$Base.set('user.nick',response.data.nick);$Base.set('user.about_us',response.data.about_us);" \n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `        style="font-size:1em;"\n`;
-_ += `      >\n`;
-_ += `        <div flex-x center gap-1 flex-y-on-mobile>\n`;
-_ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
-_ += `            <img image-selector="profile,256,20" src="${ $Base.get('user.image') }" style="min-width: unset;">\n`;
-_ += `            <input style="display:none" type="text" name="image" value="${ $Base.get('user.image') }">\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-y space gap-1 style="width:100%;">\n`;
-_ += `            <div input-placeholder>\n`;
-_ += `              <label aria-label="${ Lang('user name') }">\n`;
-_ += `                <input name="name" placeholder="${ Lang('user name') }" value="${ $Base.get('user.name') }">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('my profile') }</div>\n`;
+_ += `        <div muted>${ Lang('image,name,nick,about_me') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><div documenter-icon="socials"></div>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('accounts') }</div>\n`;
+_ += `        <div muted>${ Lang('social accounts') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><div documenter-icon="user_key"></div>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('security') }</div>\n`;
+_ += `        <div muted>${ Lang('email,2fa,password') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><div documenter-icon="visibility_lock"></div>${ Lang('permissions') }</div>\n`;
+_ += `    <div tab-menu><div documenter-icon="dangerous"></div>${ Lang('blocked users') }</div>\n`;
+_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>${ Lang('devices' ) }</div>\n`;
+_ += `    <div tab-menu><div documenter-icon="notification"></div>${ Lang('notifications') }</div>\n`;
+_ += `    <div tab-menu><div documenter-icon="shortcuts"></div>${ Lang('shortcuts') }</div>\n`;
+_ += `    <div tab-menu><div documenter-icon="theme"></div>${ Lang('theme') }</div>\n`;
+_ += `    <div tab-menu><div documenter-icon="console"></div>${ Lang('developer console') }</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div tab-areas>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <topluyo-form \n`;
+_ += `        api="/!api/user/set/profile" \n`;
+_ += `        ondone="$Base.set('user.image',response.data.image);$Base.set('user.name',response.data.name);$Base.set('user.nick',response.data.nick);$Base.set('user.about_us',response.data.about_us);$Base.set('user.background',response.data.background);" \n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `        style="font-size:1em;"\n`;
+_ += `      >\n`;
+_ += `        <div flex-x center gap-1 flex-y-on-mobile>\n`;
+_ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
+_ += `            <img image-selector="profile,256,20" src="${ $Base.get('user.image') }" style="min-width: unset;">\n`;
+_ += `            <input style="display:none" type="text" name="image" value="${ $Base.get('user.image') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-y space gap-1 style="width:100%;">\n`;
+_ += `            <div input-placeholder>\n`;
+_ += `              <label aria-label="${ Lang('user name') }">\n`;
+_ += `                <input name="name" placeholder="${ Lang('user name') }" value="${ $Base.get('user.name') }">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
 
-_ += `            <div input-placeholder>\n`;
-_ += `              <label name="nick" aria-label="${ Lang('user nick') }">\n`;
-_ += `                <input name="nick" placeholder="${ Lang('user nick') }" value="${ $Base.get('user.nick') }" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
+_ += `            <div input-placeholder>\n`;
+_ += `              <label name="nick" aria-label="${ Lang('user nick') }">\n`;
+_ += `                <input name="nick" placeholder="${ Lang('user nick') }" value="${ $Base.get('user.nick') }" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
 
-if ( +(new Date())/1000 - $Data['user'].nick_name_change_time > 60*60*24*15 ) {
-_ += `              <div flex-x center gap>\n`;
-_ += `                <div style="color: var(--color);" auto-color="#00FF00" documenter-icon="check"></div>\n`;
-_ += `                <div flex-y>\n`;
-_ += `                  <div muted>${ Lang('last nick name change') }: ${ TimeDiff($Data['user'].nick_name_change_time) }</div>\n`;
-_ += `                  <div muted>${ Lang('you can change your username') }</div>\n`;
-_ += `                </div>\n`;
-_ += `              </div>\n`;
+ let nickChangeTime = ($Data['user'] || {}).nick_name_change_time || 0
+if ( +(new Date())/1000 - nickChangeTime > 60*60*24*15 ) {
+_ += `              <div flex-x center gap>\n`;
+_ += `                <div style="color: var(--color);" auto-color="#00FF00" documenter-icon="check"></div>\n`;
+_ += `                <div flex-y>\n`;
+_ += `                  <div muted>${ Lang('last nick name change') }: ${ nickChangeTime ? TimeDiff(nickChangeTime) : 'Daha önce değiştirilmedi' }</div>\n`;
+_ += `                  <div muted>${ Lang('you can change your username') }</div>\n`;
+_ += `                </div>\n`;
+_ += `              </div>\n`;
 } else {
-_ += `              <div flex-x center gap>\n`;
-_ += `                <div style="color: var(--color);" auto-color="#FF0000" documenter-icon="close"></div>\n`;
-_ += `                <div flex-y>\n`;
-_ += `                  <div muted>${ Lang('last nick name change') }: ${ TimeDiff($Data['user'].nick_name_change_time) }</div>\n`;
-_ += `                  <div muted>${ Lang('you can change your username on $0',TimeDiff($Data['user'].nick_name_change_time+60*60*24*15)) }</div>\n`;
-_ += `                </div>\n`;
-_ += `              </div>\n`;
+_ += `              <div flex-x center gap>\n`;
+_ += `                <div style="color: var(--color);" auto-color="#FF0000" documenter-icon="close"></div>\n`;
+_ += `                <div flex-y>\n`;
+_ += `                  <div muted>${ Lang('last nick name change') }: ${ TimeDiff(nickChangeTime) }</div>\n`;
+_ += `                  <div muted>${ Lang('you can change your username on $0',TimeDiff(nickChangeTime+60*60*24*15)) }</div>\n`;
+_ += `                </div>\n`;
+_ += `              </div>\n`;
 }
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `        <br>\n`;
-_ += `        <div input-placeholder>\n`;
-_ += `          <label aria-label="${ Lang('user about') }">\n`;
-_ += `            <textarea name="about_me" placeholder="${ Lang('user about') }" style="padding-top:1em;height: 7em;">${ $Base.get('user.about_me') }</textarea>\n`;
-_ += `          </label>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>    \n`;
-_ += `    </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `        <br>\n`;
+_ += `        <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">\n`;
+_ += `          <div muted style="font-size:.8em;">Afiş (banner)</div>\n`;
+_ += `          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">\n`;
+_ += `            <img image-selector="banner,1360,110" src="${ Components.CdnUrl($Base.get('user.background') || '') }" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:cover;min-width:unset;">\n`;
+_ += `            <input style="display:none" type="text" name="background" value="${ $Base.get('user.background') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div input-placeholder>\n`;
+_ += `          <label aria-label="${ Lang('user about') }">\n`;
+_ += `            <textarea name="about_me" placeholder="${ Lang('user about') }" style="padding-top:1em;height: 7em;">${ $Base.get('user.about_me') }</textarea>\n`;
+_ += `          </label>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>    \n`;
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <topluyo-form flex-y gap\n`;
-_ += `        api="/!api/user/set/socials" \n`;
-_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `      >\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <topluyo-form flex-y gap\n`;
+_ += `        api="/!api/user/set/socials" \n`;
+_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `      >\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
-_ += `          <div flex-x center gap>\n`;
-_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
-_ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
-_ += `            <input space type="text" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
-_ += `          </div>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
+_ += `            <input space type="text" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
+_ += `          </div>\n`;
 }
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>\n`;
-_ += `    </div>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div tab-area>\n`;
-_ += `      <div flex-y gap>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <div flex-y gap>\n`;
 
-_ += `        <br>\n`;
-_ += `        <div flex-x center gap>\n`;
-_ += `          <div input-placeholder space>\n`;
-_ += `            <label aria-label="${ Lang('email address') }">\n`;
-_ += `              <input space readonly type="password" value="${ attr($Base.get('user.email')) }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>\n`;
-_ += `        </div>\n`;
-_ += `        <br>\n`;
+_ += `        <br>\n`;
+_ += `        <form flex-x center gap onsubmit="return false">\n`;
+_ += `          <div input-placeholder space>\n`;
+_ += `            <label aria-label="${ Lang('email address') }">\n`;
+_ += `              <input space readonly type="password" value="${ attr($Base.get('user.email')) }">\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>\n`;
+_ += `        </form>\n`;
+_ += `        <br>\n`;
 if ($Base.get("user.2fa_verify")==0) {
-_ += `          <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  \n`;
-_ += `            <div flex-x center gap>\n`;
-_ += `              <div documenter-icon="info" auto-color="#0000FF" style="color:var(--color)"></div>\n`;
-_ += `              ${ Lang('your account has not 2fa') }\n`;
-_ += `            </div>\n`;
-_ += `            <a href='https://www.authy.com/download/' target="_blank" flex-x center gap style="text-decoration:underline;">\n`;
-_ += `              <svg xmlns="http://www.w3.org/2000/svg" style="width:1.5em;height:1.5em;" width="64" height="64" viewBox="0 0 3.277 3.277" preserveAspectRatio="xMidYMid"><path d="M3.277 1.638a1.64 1.64 0 0 1-1.638 1.638A1.64 1.64 0 0 1 0 1.638 1.64 1.64 0 0 1 1.638 0a1.64 1.64 0 0 1 1.638 1.638z" fill="#ec1c24"/><path d="M1.498 1.29l.393.393c.057.057.15.057.206 0s.057-.15 0-.206l-.393-.393C1.422.805.968.8.68 1.07l-.015.014c-.278.295-.274.75.007 1.03l.393.393c.057.057.15.057.206 0s.057-.15 0-.206L.88 1.91c-.17-.17-.173-.45-.004-.623s.45-.168.622.004zm.507-.523c-.057.057-.057.15 0 .206l.393.393c.17.17.173.45.003.623s-.45.168-.622-.004l-.393-.393c-.057-.057-.15-.057-.206 0s-.057.15 0 .206l.393.393c.28.28.735.286 1.023.014l.015-.014c.278-.295.274-.75-.007-1.03L2.21.768c-.057-.057-.15-.057-.206 0z" fill="#fff"/></svg>\n`;
-_ += `              ${ Lang('download authy') }\n`;
-_ += `            </a>\n`;
+_ += `          <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  \n`;
+_ += `            <div flex-x center gap>\n`;
+_ += `              <div documenter-icon="info" auto-color="#0000FF" style="color:var(--color)"></div>\n`;
+_ += `              ${ Lang('your account has not 2fa') }\n`;
+_ += `            </div>\n`;
+_ += `            <a href='https://www.authy.com/download/' target="_blank" flex-x center gap style="text-decoration:underline;">\n`;
+_ += `              <svg xmlns="http://www.w3.org/2000/svg" style="width:1.5em;height:1.5em;" width="64" height="64" viewBox="0 0 3.277 3.277" preserveAspectRatio="xMidYMid"><path d="M3.277 1.638a1.64 1.64 0 0 1-1.638 1.638A1.64 1.64 0 0 1 0 1.638 1.64 1.64 0 0 1 1.638 0a1.64 1.64 0 0 1 1.638 1.638z" fill="#ec1c24"/><path d="M1.498 1.29l.393.393c.057.057.15.057.206 0s.057-.15 0-.206l-.393-.393C1.422.805.968.8.68 1.07l-.015.014c-.278.295-.274.75.007 1.03l.393.393c.057.057.15.057.206 0s.057-.15 0-.206L.88 1.91c-.17-.17-.173-.45-.004-.623s.45-.168.622.004zm.507-.523c-.057.057-.057.15 0 .206l.393.393c.17.17.173.45.003.623s-.45.168-.622-.004l-.393-.393c-.057-.057-.15-.057-.206 0s-.057.15 0 .206l.393.393c.28.28.735.286 1.023.014l.015-.014c.278-.295.274-.75-.007-1.03L2.21.768c-.057-.057-.15-.057-.206 0z" fill="#fff"/></svg>\n`;
+_ += `              ${ Lang('download authy') }\n`;
+_ += `            </a>\n`;
 
 
-_ += `            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{\n`;
-_ += `              let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})\n`;
-_ += `              $('.topluyo-modal-footer',question).remove()\n`;
+_ += `            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{\n`;
+_ += `              let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})\n`;
+_ += `              $('.topluyo-modal-footer',question).remove()\n`;
 
-_ += `            })">${ Lang('install 2fa') }</div>\n`;
-_ += `          </div>\n`;
+_ += `            })">${ Lang('install 2fa') }</div>\n`;
+_ += `          </div>\n`;
 }
 
 
-_ += `        <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="${ $Base.get('user.2fa_verify')?'':'display:none' }">\n`;
-_ += `          <div documenter-icon="success" auto-color="#00FF00" style="color:var(--color)"></div>\n`;
-_ += `          ${ Lang('your account have 2fa') }\n`;
-_ += `        </div>\n`;
+_ += `        <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="${ $Base.get('user.2fa_verify')?'':'display:none' }">\n`;
+_ += `          <div documenter-icon="success" auto-color="#00FF00" style="color:var(--color)"></div>\n`;
+_ += `          ${ Lang('your account have 2fa') }\n`;
+_ += `        </div>\n`;
 
-_ += `      </div>\n`;
-_ += `    </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div tab-area>\n`;
+_ += `    <div tab-area>\n`;
 
-_ += `      <h2>${ Lang('permissions') }</h2>\n`;
+_ += `      <h2>${ Lang('permissions') }</h2>\n`;
 
-_ += `      <topluyo-form grid-form="" \n`;
-_ += `        api="/!api/user/set/privacy"\n`;
-_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `      >\n`;
-_ += `        <label>arama ayarları:</label>\n`;
-_ += `        <select type="number" name="everyone_call" value="${ $Base.get('user.everyone_call') }">\n`;
-_ += `          <option value="0">arkadaşlarım arayabilir</option>\n`;
-_ += `          <option value="1">herkes arayabilir</option>\n`;
-_ += `        </select>\n`;
+_ += `      <topluyo-form grid-form="" \n`;
+_ += `        api="/!api/user/set/privacy"\n`;
+_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `      >\n`;
+_ += `        <label>arama ayarları:</label>\n`;
+_ += `        <select type="number" name="everyone_call" value="${ $Base.get('user.everyone_call') }">\n`;
+_ += `          <option value="0">arkadaşlarım arayabilir</option>\n`;
+_ += `          <option value="1">herkes arayabilir</option>\n`;
+_ += `        </select>\n`;
 
-_ += `        <label>mesaj ayarları:</label>\n`;
-_ += `        <select type="number" name="everyone_message" value="${ $Base.get('user.everyone_message') }">\n`;
-_ += `          <option value="0">arkadaşlarım mesaj atabilir</option>\n`;
-_ += `          <option value="1">herkes mesaj atabilir</option>\n`;
-_ += `        </select>\n`;
-
-
-_ += `        <label></label>\n`;
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-
-_ += `      </topluyo-form>\n`;
-
-_ += `    </div>\n`;
-
-_ += `    <div tab-area>\n`;
-_ += `      <div flex-y gap $set="blocked" $rendex="Form.Profile_BlockedUsers">\n`;
-_ += `        ${ $Rendex['Form.Profile_BlockedUsers']() }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `    <div tab-area style="position:relative;">\n`;
-
-_ += `      <!--<h2>${ Lang('devices') }</h2>-->\n`;
-_ += `      <div $set="#devices" $rendex="Form.ProfileDevices">\n`;
-_ += `        <div class="loading" style="font-size:2em;opacity:.8;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>\n`;
-_ += `      </div>\n`;
-
-_ += `    </div>\n`;
+_ += `        <label>mesaj ayarları:</label>\n`;
+_ += `        <select type="number" name="everyone_message" value="${ $Base.get('user.everyone_message') }">\n`;
+_ += `          <option value="0">arkadaşlarım mesaj atabilir</option>\n`;
+_ += `          <option value="1">herkes mesaj atabilir</option>\n`;
+_ += `        </select>\n`;
 
 
+_ += `        <label></label>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+
+_ += `      </topluyo-form>\n`;
+
+_ += `    </div>\n`;
+
+_ += `    <div tab-area>\n`;
+_ += `      <div flex-y gap $set="blocked" $rendex="Form.Profile_BlockedUsers">\n`;
+_ += `        ${ $Rendex['Form.Profile_BlockedUsers']() }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `    <div tab-area style="position:relative;">\n`;
+
+_ += `      <!--<h2>${ Lang('devices') }</h2>-->\n`;
+_ += `      <div $set="#devices" $rendex="Form.ProfileDevices">\n`;
+_ += `        <div class="loading" style="font-size:2em;opacity:.8;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>\n`;
+_ += `      </div>\n`;
+
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area use-rendex="user -> Form.Profile.Notification">\n`;
-
-_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <h2>${ Lang('shortcuts') }</h2>\n`;
+_ += `    <div tab-area use-rendex="user -> Form.Profile.Notification">\n`;
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2>${ Lang('shortcuts') }</h2>\n`;
 if ( window.Electron ) {
-_ += `      <div flex-x gap>\n`;
-_ += `        <div flex-y style="flex:4;">\n`;
-_ += `          <div>${ Lang('in app toggle microphone') }</div>\n`;
-_ += `          <div muted>${ Lang('its working in only Win,Mac,Linux') }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" \n`;
-_ += `          onclick="this.innerHTML='<b muted style=\`text-align:center;\`>'+Lang('click a key')+'</b>';" \n`;
-_ += `          onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">\n`;
-_ += `          ${ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `      <div flex-x gap>\n`;
+_ += `        <div flex-y style="flex:4;">\n`;
+_ += `          <div>${ Lang('in app toggle microphone') }</div>\n`;
+_ += `          <div muted>${ Lang('its working in only Win,Mac,Linux') }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" \n`;
+_ += `          onclick="this.innerHTML='<b muted style=\`text-align:center;\`>'+Lang('click a key')+'</b>';" \n`;
+_ += `          onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">\n`;
+_ += `          ${ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 }
-_ += `    </div>\n`;
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <h2>Özel Tema</h2>\n`;
-_ += `      <textarea \n`;
-_ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"\n`;
-_ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"\n`;
-_ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>\n`;
-_ += `    </div>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <h2>Özel Tema</h2>\n`;
+_ += `      <textarea \n`;
+_ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"\n`;
+_ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"\n`;
+_ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>\n`;
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <div flex-x center>\n`;
-_ += `        <div documenter-icon="console"></div>\n`;
-_ += `        <div>${ Lang("developer console") }</div>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div over hover padding onclick="ossOpen()">Kullanılan Kütüphaneler</div>\n`;
-_ += `      </div>\n`;
-_ += `      <b style="color:red;font-size:4em;font-weight: 900;text-align: center;display: block;">DİKKAT</b>\n`;
-_ += `      <div style="text-align:center;">\n`;
-_ += `        Lütfen geliştirici değilseniz, bu paneli kullanmayınız.\n`;
-_ += `        <div button onclick="location.href='https://alfa.topluyo.com';">alfa.topluyo.com</div>\n`;
-_ += `      </div>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <div flex-x center>\n`;
+_ += `        <div documenter-icon="console"></div>\n`;
+_ += `        <div>${ Lang("developer console") }</div>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div over hover padding onclick="ossOpen()">Kullanılan Kütüphaneler</div>\n`;
+_ += `      </div>\n`;
+_ += `      <b style="color:red;font-size:4em;font-weight: 900;text-align: center;display: block;">DİKKAT</b>\n`;
+_ += `      <div style="text-align:center;">\n`;
+_ += `        Lütfen geliştirici değilseniz, bu paneli kullanmayınız.\n`;
+_ += `        <div button onclick="location.href='https://alfa.topluyo.com';">alfa.topluyo.com</div>\n`;
+_ += `      </div>\n`;
 
-_ += `      <div id="developer-console" flex-y style="height:400px">\n`;
-_ += `        <div space id="developer-console-messages">\n`;
+_ += `      <div id="developer-console" flex-y style="height:400px">\n`;
+_ += `        <div space id="developer-console-messages">\n`;
 for (let [i, error] of Object.entries(Developer.errors)) {
-_ += `            <div style="overflow-x:auto">\n`;
-_ += `              <pre style="font-size:.5em">${ JSON.stringify(error,"\n",2) }</pre>\n`;
-_ += `            </div>\n`;
+_ += `            <div style="overflow-x:auto">\n`;
+_ += `              <pre style="font-size:.5em">${ JSON.stringify(error,"\n",2) }</pre>\n`;
+_ += `            </div>\n`;
 }
-_ += `        </div>\n`;
-_ += `        <textarea style="min-height:3em!important;" id="developer-console-input" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();try{console.log(eval(this.value));}catch(e){console.error(e);}}"></textarea>\n`;
-_ += `      </div>\n`;
+_ += `        </div>\n`;
+_ += `        <textarea style="min-height:3em!important;" id="developer-console-input" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();try{console.log(eval(this.value));}catch(e){console.error(e);}}"></textarea>\n`;
+_ += `      </div>\n`;
 
 
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 
 
 
@@ -4661,43 +5192,140 @@ _ += `</div>\n`;
 
 
 
+
+
+
+
+_ += `<style>\n`;
+_ += `  /* ---- Ayarlar penceresi duzenlemeleri ---- */\n`;
+
+_ += `  /* Genis ekran: daha genis modal */\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `    max-width:900px;\n`;
+_ += `    width:min(94vw, 900px);\n`;
+_ += `    height:min(88vh, 760px);\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    -webkit-backdrop-filter:none;\n`;
+_ += `    backdrop-filter:none;\n`;
+_ += `  }\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    flex:1;\n`;
+_ += `    min-height:0;\n`;
+_ += `    overflow:hidden;\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    padding:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }\n`;
+_ += `  @media (min-width:651px){\n`;
+_ += `    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }\n`;
+_ += `  }\n`;
+_ += `  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }\n`;
+_ += `  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }\n`;
+
+_ += `  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */\n`;
+_ += `  [tab-area] div:has(> [topluyo-modal-confirm-button]){\n`;
+_ += `    position:sticky;\n`;
+_ += `    bottom:-1em;\n`;
+_ += `    z-index:3;\n`;
+_ += `    background:var(--surface-1, #131210);\n`;
+_ += `    padding:.6em 0;\n`;
+_ += `  }\n`;
+
+_ += `  /* Kaydirma cubuklari: ince ve koyu temaya uygun */\n`;
+_ += `  [tab-menus], [tab-area],\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    scrollbar-width:thin;\n`;
+_ += `    scrollbar-color: rgba(255,255,255,.18) transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{\n`;
+_ += `    width:6px; height:6px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{\n`;
+_ += `    background:transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{\n`;
+_ += `    background:rgba(255,255,255,.18); border-radius:3px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{\n`;
+_ += `    background:rgba(255,255,255,.3);\n`;
+_ += `  }\n`;
+
+_ += `  /* Orta genislik: formlar daralmasin */\n`;
+_ += `  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }\n`;
+_ += `  [tab-area] input, [tab-area] textarea, [tab-area] select{\n`;
+_ += `    min-width:0; max-width:100%; box-sizing:border-box;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div,\n`;
+_ += `  [tab-area] [topluyo-form] > div{\n`;
+_ += `    min-width:0;\n`;
+_ += `    flex-wrap:wrap;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:first-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:first-child{\n`;
+_ += `    flex:0 1 auto;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:last-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:last-child{\n`;
+_ += `    flex:1 1 12em;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
+
+_ += `  /* Mobil / dar ekran: neredeyse tam ekran modal */\n`;
+_ += `  @media (max-width:650px){\n`;
+_ += `    .topluyo-modal:has([tab-panel]){\n`;
+_ += `      overflow-x:hidden;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `      width:100vw;\n`;
+_ += `      max-width:100vw;\n`;
+_ += `      height:100dvh;\n`;
+_ += `      max-height:100dvh;\n`;
+_ += `      border-radius:0;\n`;
+_ += `      border:none;\n`;
+_ += `    }\n`;
+_ += `    [tab-menu]{ padding:.8em; }\n`;
+_ += `  }\n`;
+_ += `</style>\n`;
 ;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html -> Form.Profile.Notification 
 $Rendex["Form.Profile.Notification"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile.Notification"];
 let _ = "";
-_ += `  <!--\n`;
-_ += `  <div flex-x center gap checkbox-group>\n`;
-_ += `    <input value="${ $Base.get('user.enable_notification_') }" name="power_group" type="checkbox" switch>\n`;
-_ += `    <label style="cursor:pointer;">${ Lang('enable notifications') }</label>\n`;
-_ += `  </div>\n`;
-_ += `  -->\n`;
-_ += `  <div flex-sx center>\n`;
-_ += `    <b muted>${ Lang('if you not get notification') }</b>\n`;
-_ += `    <button down onclick="InitNotification()">${ Lang('reactive notifications') }</button>\n`;
-_ += `  </div>\n`;
-_ += `  <br>\n`;
-_ += `  <topluyo-form view="Form.Profile.Notification">\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_mention') }" name="mention" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications mention') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_message') }" name="message" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications message') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_turbo') }" name="turbo" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications turbo') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_friendship') }" name="friendship" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications friendship') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_news') }" name="news" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications news') }</label>\n`;
-_ += `    </div>\n`;
-_ += `  </topluyo-form>\n`;
+_ += `  <!--\n`;
+_ += `  <div flex-x center gap checkbox-group>\n`;
+_ += `    <input value="${ $Base.get('user.enable_notification_') }" name="power_group" type="checkbox" switch>\n`;
+_ += `    <label style="cursor:pointer;">${ Lang('enable notifications') }</label>\n`;
+_ += `  </div>\n`;
+_ += `  -->\n`;
+_ += `  <div flex-sx center>\n`;
+_ += `    <b muted>${ Lang('if you not get notification') }</b>\n`;
+_ += `    <button down onclick="InitNotification()">${ Lang('reactive notifications') }</button>\n`;
+_ += `  </div>\n`;
+_ += `  <br>\n`;
+_ += `  <topluyo-form view="Form.Profile.Notification">\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_mention') }" name="mention" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications mention') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_message') }" name="message" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications message') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_turbo') }" name="turbo" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications turbo') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_friendship') }" name="friendship" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications friendship') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_news') }" name="news" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications news') }</label>\n`;
+_ += `    </div>\n`;
+_ += `  </topluyo-form>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html
@@ -4797,14 +5425,14 @@ _ += `    ${ Lang('login with kick') }\n`;
 _ += `  </a>\n`;
 
 _ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('register'),text:$Rendex['Login_WithEmail'](),button:false})"\n`;
+_ += `    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false})"\n`;
 _ += `  >\n`;
 _ += `    <div documenter-icon="email"></div>\n`;
 _ += `    ${ Lang('login with email') }\n`;
 _ += `  </div>\n`;
 
 _ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR'](),button:false})"\n`;
+_ += `    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})"\n`;
 _ += `  >\n`;
 _ += `    <div documenter-icon="qr"></div>\n`;
 _ += `    ${ Lang('login with qr') }\n`;
@@ -4933,7 +5561,7 @@ _ += `      document.querySelectorAll('[login-register-only]').forEach(function(
 _ += `    ">Kayıt</div>\n`;
 _ += `  </div>\n`;
 
-_ += `  <input type="number" name="ref" value="${ localStorage.getItem('ref') }" style="display:none">\n`;
+_ += `  <input type="number" name="ref" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
 
 _ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
 _ += `    <label>Görünen Ad</label>\n`;
@@ -5586,6 +6214,11 @@ let _ = "";
 
 
 
+
+
+
+
+
 ;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
 $Rendex["User.Menu.Header"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Header"];
@@ -5595,6 +6228,41 @@ _ += `    <img src="${ $_['image'] }" />\n`;
 _ += `    <div flex-y style="min-width:0;line-height:1.2;">\n`;
 _ += `      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ $_['name'] }</b>\n`;
 _ += `      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + $_['nick'] }</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
+$Rendex["User.Profile.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Profile.Card"];
+let _ = "";
+ let u = $_ || {}
+ let badges = String(u.badges || '').split(',').filter(e => e.trim())
+_ += `  <div user-profile-card flex-y>\n`;
+_ += `    <div user-profile-banner onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `      <img src="${ Components.CdnUrl(u.background || '') }" onerror="this.style.display='none'"/>\n`;
+_ += `    </div>\n`;
+_ += `    <div user-profile-card-body flex-y gap>\n`;
+_ += `      <div flex-x center gap user-profile-card-id onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'"/>\n`;
+_ += `        <div flex-y style="min-width:0;line-height:1.2;">\n`;
+_ += `          <b user-profile-name>${ u.name }</b>\n`;
+_ += `          <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + u.nick }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+if (badges.length) {
+_ += `        <div user-profile-badges flex-x gap>\n`;
+for (let [$i , $badge] of Object.entries(badges )) {
+_ += `            <span user-profile-badge>${ $badge.trim() }</span>\n`;
+}
+_ += `        </div>\n`;
+}
+if (u.about_me) {
+_ += `        <div user-profile-about>${ u.about_me }</div>\n`;
+}
+_ += `      <button down user-profile-edit onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `        <div documenter-icon="edit"></div>\n`;
+_ += `        Profili Düzenle\n`;
+_ += `      </button>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
@@ -5612,10 +6280,12 @@ _ += `  <div class="context-menu-item" onclick="Components.Book.hide();Route.go(
 _ += `    <div documenter-icon="profile"></div>\n`;
 _ += `    ${ Lang('profile') }\n`;
 _ += `  </div>\n`;
+if (!isMe) {
 _ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">\n`;
 _ += `    <b style="width:1.25em;text-align:center;font-size:1.1em;">@</b>\n`;
 _ += `    ${ Lang('mention') }\n`;
 _ += `  </div>\n`;
+}
 if (!isMe) {
 _ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">\n`;
 _ += `    <div documenter-icon="email"></div>\n`;
@@ -5739,17 +6409,6 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
-$Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
-let _ = "";
-for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
-_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
-_ += `      <img src="${ $group['image'] }" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
-_ += `      ${ $group['name'] }\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions.Item 
 $Rendex["Post.Reactions.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions.Item"];
 let _ = "";
@@ -5807,5 +6466,16 @@ _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `    <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">${ MARKTOP(MARKTOP.unescapeHtml($_.text)) }</div>\n`;
 _ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
+$Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
+let _ = "";
+for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
+_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
+_ += `      <img src="${ $group['image'] }" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
+_ += `      ${ $group['name'] }\n`;
+_ += `    </div>\n`;
+}
 ;return _; };
 

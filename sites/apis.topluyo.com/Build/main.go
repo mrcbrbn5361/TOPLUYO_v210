@@ -9350,7 +9350,7 @@ type Struct_Model_Private_User struct {
 	EmailVerify                  int     `db:"email_verify" json:"email_verify"`
 	EmailVerifyCode              string  `db:"email_verify_code" json:"email_verify_code"`
 	LastSeen                     int     `db:"last_seen" json:"last_seen"`
-	NickNameChangeTime           int     `db:"nick_name_change_time" json:"nick_name_change_time"`
+	NickNameChangeTime           int     `db:"nick_name_change_time" json:"nick_name_change_time,omitempty"`
 	DisableEmailNotification     int     `db:"disable_email_notification" json:"disable_email_notification"`
 	DisableBrowserNotification   int     `db:"disable_browser_notification" json:"disable_browser_notification"`
 	EnableNotificationMention    int     `db:"enable_notification_mention" json:"enable_notification_mention"`
@@ -10274,6 +10274,18 @@ func Route_User_Set_Profile(r *http.Request, param map[string]interface{}) Respo
 			error_messages += "about me change error;;"
 		} else {
 			//signal_message += ">=member."+IntegerToString(user_id)+".about_me " + ToJson(u.AboutMe) +"\n"
+		}
+	}
+
+	//@ BACKGROUND (afis/banner)
+	background := String(param, "background")
+	if user.Background != background {
+		if background != "" && strings.HasPrefix(background, "CDN::/") == false {
+			error_messages += "background upload error;;"
+		} else {
+			if Update("UPDATE `user` SET `background`=? WHERE `id`=?", background, user_id) == 0 {
+				error_messages += "background change error;;"
+			}
 		}
 	}
 
@@ -11801,6 +11813,7 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		"badge":       20480,  // 20KB
 		"crew":        10240,  // 10KB
 		"profile":     40920,  // 40KB
+		"banner":      120240, // ~120KB
 		"group":       40920,  // 40KB
 		"channel":     10240,  // 10KB
 		"app/icon":    10240,  // 10KB
@@ -11849,6 +11862,9 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	// type_code'un alt klasör oluşturmasını güvenli hale getirme
 	if type_code == "profile" {
 		subFolder = "profile"
+		file_name = subFolder + "/" + IntegerToString(Func_User_ID(r)) + "-" + random_hex(24) + file_format
+	} else if type_code == "banner" {
+		subFolder = "banner"
 		file_name = subFolder + "/" + IntegerToString(Func_User_ID(r)) + "-" + random_hex(24) + file_format
 	} else if type_code == "app/icon" || type_code == "app/image" {
 		subFolder = type_code // İçinde "/" barındırabilir ama whitelist'ten geldiği için güvenli

@@ -294,23 +294,23 @@ Route.route = function(url=location){
       if(  Route.group_nick!=group ){
         Route.group_nick  = group
         Route.api([
-          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
-          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
-          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
-          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
-          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>permission",res)}},
-          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>member_info",res)}},
+          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ if(!res || !res.id) return; Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
+          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
+          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
+          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
+          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
+          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>member_info",res)}},
           //{"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$badge",idfy(res))}},
-          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("=badge."+Route.group_id,idfy(res))}},
+          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res) return; $Base.set("=badge."+Route.group_id,idfy(res))}},
           Route.api.online(),
-          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
+          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
           {"api": "/!api/user/info","setify":'user'},
-          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>founder",res)}},
+          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>founder",res)}},
         ]).then(response=>{
           console.log("=ready")
-          $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
+          if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
           Cookie.set("lang",$Base.get("user.lang"))
           Route.view()
         })
@@ -582,6 +582,8 @@ $Base.on("user",function(){
   $Base.set("#logined",$Base.get("user") ? true : false)
   if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
   if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
+  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
 })
 
 //+ using when join group, role setted, leave and kick
@@ -877,14 +879,139 @@ window.addEventListener('popstate', function() {
 });
 
 
+// Varsayilan avatarlar: profil resmi olmayan hesaplarda id'ye gore secilir
+Components.DefaultAvatars = [
+  "<circle cx='50' cy='50' r='50' fill='#F2B233'/><circle cx='36' cy='42' r='6' fill='#241a04'/><circle cx='64' cy='42' r='6' fill='#241a04'/><path d='M32 60 Q50 78 68 60' stroke='#241a04' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#f0708d'/><circle cx='64' cy='42' r='6' fill='#3a1320'/><path d='M28 42 h14' stroke='#3a1320' stroke-width='6' stroke-linecap='round'/><path d='M36 62 Q50 74 64 62' stroke='#3a1320' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#4fd18b'/><circle cx='36' cy='40' r='6' fill='#0f2b1d'/><circle cx='64' cy='40' r='6' fill='#0f2b1d'/><ellipse cx='50' cy='64' rx='13' ry='10' fill='#0f2b1d'/><ellipse cx='50' cy='61' rx='8' ry='4' fill='#e06a7a'/>",
+  "<circle cx='50' cy='50' r='50' fill='#5a9fe0'/><circle cx='36' cy='42' r='6' fill='#0d2035'/><circle cx='64' cy='42' r='6' fill='#0d2035'/><path d='M38 64 h24' stroke='#0d2035' stroke-width='6' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#b48ce0'/><circle cx='36' cy='42' r='6' fill='#251333'/><circle cx='64' cy='42' r='6' fill='#251333'/><circle cx='28' cy='56' r='5' fill='#e0708d' opacity='.8'/><circle cx='72' cy='56' r='5' fill='#e0708d' opacity='.8'/><path d='M36 60 Q50 76 64 60' stroke='#251333' stroke-width='6' fill='none' stroke-linecap='round'/>"
+].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>"))
+
+Components.DefaultAvatar = function(id, image){
+  if(image) return image
+  let n = 0
+  if(typeof id == "number"){ n = id }
+  else {
+    let s = String(id || "")
+    for(let i=0;i<s.length;i++){ n = (n*31 + s.charCodeAt(i)) & 0x7fffffff }
+  }
+  let index = Math.abs(n) % Components.DefaultAvatars.length
+  return Components.DefaultAvatars[index]
+}
+
+// Sunucular paneli: populer 3 sunucu + arama
+Components.ServersPanel = Components.ServersPanel || {}
+Components.ServersPanel.filterTimer = null
+Components.ServersPanel.lastError = null
+Components.ServersPanel.loading = false
+
+Components.ServersPanel.Open = function(button){
+  Components.ServersPanel.AuthUpdate()
+  Components.ServersPanel.Filter("")
+  Components.Book.show(button, $("#servers-panel"))
+  let input = $("[server-search-input]")
+  if(input) input.focus()
+  Components.ServersPanel.Load(button)
+}
+
+Components.ServersPanel.Load = function(button){
+  let box = $("[server-search-results]")
+  Components.ServersPanel.loading = true
+  Components.ServersPanel.lastError = null
+  if(box) box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Yükleniyor...</div>'
+  Route.api({api: "/!api/group/popular", idfy: "populars"}).then(response => {
+    Components.ServersPanel.loading = false
+    if(response && response.status == "error"){
+      Components.ServersPanel.lastError = response.message || "error"
+    }
+    let input = $("[server-search-input]")
+    Components.ServersPanel.Filter(input ? input.value : "")
+    // Icerik boyutu degistikten sonra paneli yeniden konumla (erken olcum tasmasini onler)
+    let panel = $("#servers-panel")
+    if(button && panel && Components.Book.book === panel){
+      Components.Book.show(button, panel)
+    }
+  })
+}
+
+// Yazarken her tus vurusunda istek atma, 300ms bekle
+Components.ServersPanel.Search = function(value){
+  clearTimeout(Components.ServersPanel.filterTimer)
+  Components.ServersPanel.filterTimer = setTimeout(() => Components.ServersPanel.Filter(value), 300)
+}
+
+Components.ServersPanel.List = function(query){
+  let list = Object.values($Base.get("populars") || {})
+  query = String(query || "").toLowerCase().trim()
+  if(query){
+    list = list.filter(g =>
+      String(g.name || "").toLowerCase().includes(query) ||
+      String(g.description || "").toLowerCase().includes(query))
+  }
+  list.sort((a, b) => (b.actives || 0) - (a.actives || 0))
+  return list.slice(0, 3)
+}
+
+Components.ServersPanel.Filter = function(query){
+  let box = $("[server-search-results]")
+  if(!box || Components.ServersPanel.loading) return
+  if(Components.ServersPanel.lastError){
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
+    return
+  }
+  query = String(query || "").trim()
+  let list = Components.ServersPanel.List(query)
+  box.innerHTML = list.map(g => {
+    let img = g.image || "/_logo.svg"
+    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
+      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+      + '<div flex-y style="min-width:0;line-height:1.2">'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '</div></a>'
+  }).join("")
+  if(list.length == 0){
+    // Bos arama ile "sonuc yok" durumunu ayir
+    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
+  }
+}
+
+// Giris yapmis kullaniciya profil/cikis, yapmamisa giris secenegi
+Components.ServersPanel.AuthUpdate = function(){
+  let area = $("#servers-auth-area")
+  if(!area) return
+  if($Base.get("#logined")){
+    area.innerHTML =
+      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
+      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
+  } else {
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
+  }
+}
+
+// ESC: acik olan menu/kitap kapanir
+document.addEventListener("keydown", function(e){
+  if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
+    Components.Book.hide()
+  }
+})
+
+// Auth penceresi: grup/sunucu baglamindan bagimsiz, sadece giris/kayit.
+Components.Auth = Components.Auth || {}
+Components.Auth.Open = function(){
+  Components.Question({
+    title: Lang("login or register"),
+    text: $Rendex['Login'](),
+    button: false
+  })
+}
+
 documenter.on("click","[event='group/join']",function(){
 
   if($Base.get("user")==null){
-    Components.Question({
-      title:Lang("register"),
-      text:$Rendex['Login'](),
-      button:false
-    })
+    if(Components.ServersPanel){ Components.ServersPanel.Open(this) } else { Components.Auth.Open() }
     return
   }
 
@@ -895,9 +1022,9 @@ documenter.on("click","[event='group/join']",function(){
 
       Route.api([
         {"api":"/!api/group/list"},
-        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>permission",res)}},
+        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
       ]);
 
       /*
@@ -922,11 +1049,7 @@ documenter.on("click","[event='group/join']",function(){
 
 documenter.on("click","[event='group/new']",function(){
   if($Base.get("user")==null){
-    Components.Question({
-      title:Lang("register"),
-      text:$Rendex['Login'](),
-      button:false
-    })
+    Components.Auth.Open()
     return
   }
   Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})

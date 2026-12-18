@@ -755,23 +755,23 @@ Route.route = function(url=location){
       if(  Route.group_nick!=group ){
         Route.group_nick  = group
         Route.api([
-          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
-          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
-          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
-          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
-          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>permission",res)}},
-          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>member_info",res)}},
+          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ if(!res || !res.id) return; Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
+          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
+          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
+          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
+          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
+          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>member_info",res)}},
           //{"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$badge",idfy(res))}},
-          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("=badge."+Route.group_id,idfy(res))}},
+          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res) return; $Base.set("=badge."+Route.group_id,idfy(res))}},
           Route.api.online(),
-          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
+          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
           {"api": "/!api/user/info","setify":'user'},
-          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>founder",res)}},
+          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>founder",res)}},
         ]).then(response=>{
           console.log("=ready")
-          $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
+          if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
           Cookie.set("lang",$Base.get("user.lang"))
           Route.view()
         })
@@ -1043,6 +1043,8 @@ $Base.on("user",function(){
   $Base.set("#logined",$Base.get("user") ? true : false)
   if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
   if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
+  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
 })
 
 //+ using when join group, role setted, leave and kick
@@ -1338,14 +1340,139 @@ window.addEventListener('popstate', function() {
 });
 
 
+// Varsayilan avatarlar: profil resmi olmayan hesaplarda id'ye gore secilir
+Components.DefaultAvatars = [
+  "<circle cx='50' cy='50' r='50' fill='#F2B233'/><circle cx='36' cy='42' r='6' fill='#241a04'/><circle cx='64' cy='42' r='6' fill='#241a04'/><path d='M32 60 Q50 78 68 60' stroke='#241a04' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#f0708d'/><circle cx='64' cy='42' r='6' fill='#3a1320'/><path d='M28 42 h14' stroke='#3a1320' stroke-width='6' stroke-linecap='round'/><path d='M36 62 Q50 74 64 62' stroke='#3a1320' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#4fd18b'/><circle cx='36' cy='40' r='6' fill='#0f2b1d'/><circle cx='64' cy='40' r='6' fill='#0f2b1d'/><ellipse cx='50' cy='64' rx='13' ry='10' fill='#0f2b1d'/><ellipse cx='50' cy='61' rx='8' ry='4' fill='#e06a7a'/>",
+  "<circle cx='50' cy='50' r='50' fill='#5a9fe0'/><circle cx='36' cy='42' r='6' fill='#0d2035'/><circle cx='64' cy='42' r='6' fill='#0d2035'/><path d='M38 64 h24' stroke='#0d2035' stroke-width='6' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#b48ce0'/><circle cx='36' cy='42' r='6' fill='#251333'/><circle cx='64' cy='42' r='6' fill='#251333'/><circle cx='28' cy='56' r='5' fill='#e0708d' opacity='.8'/><circle cx='72' cy='56' r='5' fill='#e0708d' opacity='.8'/><path d='M36 60 Q50 76 64 60' stroke='#251333' stroke-width='6' fill='none' stroke-linecap='round'/>"
+].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>"))
+
+Components.DefaultAvatar = function(id, image){
+  if(image) return image
+  let n = 0
+  if(typeof id == "number"){ n = id }
+  else {
+    let s = String(id || "")
+    for(let i=0;i<s.length;i++){ n = (n*31 + s.charCodeAt(i)) & 0x7fffffff }
+  }
+  let index = Math.abs(n) % Components.DefaultAvatars.length
+  return Components.DefaultAvatars[index]
+}
+
+// Sunucular paneli: populer 3 sunucu + arama
+Components.ServersPanel = Components.ServersPanel || {}
+Components.ServersPanel.filterTimer = null
+Components.ServersPanel.lastError = null
+Components.ServersPanel.loading = false
+
+Components.ServersPanel.Open = function(button){
+  Components.ServersPanel.AuthUpdate()
+  Components.ServersPanel.Filter("")
+  Components.Book.show(button, $("#servers-panel"))
+  let input = $("[server-search-input]")
+  if(input) input.focus()
+  Components.ServersPanel.Load(button)
+}
+
+Components.ServersPanel.Load = function(button){
+  let box = $("[server-search-results]")
+  Components.ServersPanel.loading = true
+  Components.ServersPanel.lastError = null
+  if(box) box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Yükleniyor...</div>'
+  Route.api({api: "/!api/group/popular", idfy: "populars"}).then(response => {
+    Components.ServersPanel.loading = false
+    if(response && response.status == "error"){
+      Components.ServersPanel.lastError = response.message || "error"
+    }
+    let input = $("[server-search-input]")
+    Components.ServersPanel.Filter(input ? input.value : "")
+    // Icerik boyutu degistikten sonra paneli yeniden konumla (erken olcum tasmasini onler)
+    let panel = $("#servers-panel")
+    if(button && panel && Components.Book.book === panel){
+      Components.Book.show(button, panel)
+    }
+  })
+}
+
+// Yazarken her tus vurusunda istek atma, 300ms bekle
+Components.ServersPanel.Search = function(value){
+  clearTimeout(Components.ServersPanel.filterTimer)
+  Components.ServersPanel.filterTimer = setTimeout(() => Components.ServersPanel.Filter(value), 300)
+}
+
+Components.ServersPanel.List = function(query){
+  let list = Object.values($Base.get("populars") || {})
+  query = String(query || "").toLowerCase().trim()
+  if(query){
+    list = list.filter(g =>
+      String(g.name || "").toLowerCase().includes(query) ||
+      String(g.description || "").toLowerCase().includes(query))
+  }
+  list.sort((a, b) => (b.actives || 0) - (a.actives || 0))
+  return list.slice(0, 3)
+}
+
+Components.ServersPanel.Filter = function(query){
+  let box = $("[server-search-results]")
+  if(!box || Components.ServersPanel.loading) return
+  if(Components.ServersPanel.lastError){
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
+    return
+  }
+  query = String(query || "").trim()
+  let list = Components.ServersPanel.List(query)
+  box.innerHTML = list.map(g => {
+    let img = g.image || "/_logo.svg"
+    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
+      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+      + '<div flex-y style="min-width:0;line-height:1.2">'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '</div></a>'
+  }).join("")
+  if(list.length == 0){
+    // Bos arama ile "sonuc yok" durumunu ayir
+    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
+  }
+}
+
+// Giris yapmis kullaniciya profil/cikis, yapmamisa giris secenegi
+Components.ServersPanel.AuthUpdate = function(){
+  let area = $("#servers-auth-area")
+  if(!area) return
+  if($Base.get("#logined")){
+    area.innerHTML =
+      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
+      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
+  } else {
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
+  }
+}
+
+// ESC: acik olan menu/kitap kapanir
+document.addEventListener("keydown", function(e){
+  if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
+    Components.Book.hide()
+  }
+})
+
+// Auth penceresi: grup/sunucu baglamindan bagimsiz, sadece giris/kayit.
+Components.Auth = Components.Auth || {}
+Components.Auth.Open = function(){
+  Components.Question({
+    title: Lang("login or register"),
+    text: $Rendex['Login'](),
+    button: false
+  })
+}
+
 documenter.on("click","[event='group/join']",function(){
 
   if($Base.get("user")==null){
-    Components.Question({
-      title:Lang("register"),
-      text:$Rendex['Login'](),
-      button:false
-    })
+    if(Components.ServersPanel){ Components.ServersPanel.Open(this) } else { Components.Auth.Open() }
     return
   }
 
@@ -1356,9 +1483,9 @@ documenter.on("click","[event='group/join']",function(){
 
       Route.api([
         {"api":"/!api/group/list"},
-        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".>permission",res)}},
+        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
       ]);
 
       /*
@@ -1383,11 +1510,7 @@ documenter.on("click","[event='group/join']",function(){
 
 documenter.on("click","[event='group/new']",function(){
   if($Base.get("user")==null){
-    Components.Question({
-      title:Lang("register"),
-      text:$Rendex['Login'](),
-      button:false
-    })
+    Components.Auth.Open()
     return
   }
   Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})
@@ -3347,7 +3470,12 @@ documenter.on("click","[image-selector]",function(){
   documenter.readImage().then(src=>{
     this.parent.classList.add("loading")
 
-    Components.Image.resizeBase64Image(src,size).then(e=>{
+    // Banner: 17:6 oranina otomatik kirp (1360x480)
+    let resized = (type == "banner")
+      ? Components.Image.cropToRatio(src, 1360, 480, max)
+      : Components.Image.resizeBase64Image(src, size)
+
+    resized.then(e=>{
       
       if( e.length/1024 > max ){
         this.parent.classList.remove("loading")
@@ -3363,12 +3491,56 @@ documenter.on("click","[image-selector]",function(){
           documenter.alert.error(Lang(e.message))
         }
       })
+    }).catch(error=>{
+      this.parent.classList.remove("loading")
+      if(error && error.message == "min-size"){
+        documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+      }
     })
   })
 })
 
 
 Components.Image = {}
+
+// Goruntuyu hedef orana gore ortalayarak kirpar (banner: 17:6 -> 1360x480)
+// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
+Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.width < 680 || img.height < 240) {
+        reject(new Error("min-size"));
+        return;
+      }
+      const ratio = targetWidth / targetHeight;
+      let sw = img.width;
+      let sh = img.height;
+      if (sw / sh > ratio) {
+        sw = Math.round(sh * ratio);
+      } else {
+        sh = Math.round(sw / ratio);
+      }
+      const sx = Math.round((img.width - sw) / 2);
+      const sy = Math.round((img.height - sh) / 2);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+      const qualities = [0.85, 0.7, 0.55, 0.4];
+      let out = canvas.toDataURL("image/webp", qualities[0]);
+      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
+        out = canvas.toDataURL("image/webp", qualities[i]);
+      }
+      resolve(out);
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
 
 Components.Image.resizeBase64Image = function(base64, maxSize) {
   return new Promise((resolve, reject) => {
@@ -3539,6 +3711,11 @@ Components.Book.show = function(button,book,direction){
   Components.Book.book = book
   book.isBook = true
 
+  // aria-expanded destegi
+  if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+    button.setAttribute("aria-expanded","true")
+  }
+
   //if( Components.Book.isDisconnected(book, document.body) )  document.body.append(book);
   if(book.parent!=document.body) document.body.append(book);
   book.style.position = "fixed";
@@ -3576,7 +3753,7 @@ Components.Book.show = function(button,book,direction){
   if (direction == "up")   availableY = Math.min(availableY, Math.max(96, spaceUp))
   if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
   book.style.maxHeight = availableY + "px"
-  book.style.overflowY = bookBound.height > availableY ? "auto" : null
+  book.style.overflowY = "auto"
 
   if (direction == "up") {
     book.style.bottom = (window.innerHeight - bound.top) + "px"
@@ -3619,6 +3796,10 @@ Components.Book.show = function(button,book,direction){
 Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
+    let button = Components.Book.book.button
+    if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+      button.setAttribute("aria-expanded","false")
+    }
     Components.Book.book.style.display="none"
     Components.Book.book = null
   }
@@ -4465,6 +4646,43 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     documenter.on("click","[connect-with-meet-code-button]",function(){
       let val = $("[connect-with-meet-code-input]").value
       let channel_id = -App.Channel.Hash(val)
@@ -4548,7 +4766,76 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
   documenter.on("keyup","[api-search] input",function(){
     Components.Explore.searchDebounce()
-  })}).bind($Rendex['Explore.Index'])()
+  })
+
+  Components.Landing = {}
+  Components.Landing.closed = false
+
+  Components.Landing.Update = function(){
+    let logged = !!$Base.get("#logined")
+    let show = !logged && !Components.Landing.closed
+    let landing = $("#landing-page")
+    let explore = $("#explore-home")
+    if(landing) landing.style.display = show ? null : "none"
+    if(explore) explore.style.display = show ? "none" : null
+  }
+
+  Components.Landing.ShowAuth = function(){
+    $("#landing-marketing").style.display = "none"
+    $("#landing-auth").style.display = null
+    window.scrollTo(0,0)
+  }
+
+  Components.Landing.OpenBrowser = function(){
+    Components.Landing.ShowAuth()
+  }
+
+  Components.Landing.ShowMarketing = function(){
+    $("#landing-marketing").style.display = null
+    $("#landing-auth").style.display = "none"
+    window.scrollTo(0,0)
+  }
+
+  Components.Landing.AuthMode = function(mode){
+    let form = $("[login-form]")
+    if(!form) return
+    if(mode=="register"){
+      form.setAttribute("api","/!api/user/register")
+      $("[login-submit]").textContent = "Kayıt Ol"
+      $("#la-title").textContent = "Hesap oluştur"
+      $("#la-sub").textContent = "Meydana katıl, topluluğa karış!"
+      $$("[login-register-only]").map(e=>e.style.display="flex")
+      $("#la-switch").innerHTML = "Zaten bir hesabın var mı? <a onclick=\"Components.Landing.AuthMode('login')\">Giriş yap</a>"
+    } else {
+      form.setAttribute("api","/!api/user/login")
+      $("[login-submit]").textContent = "Giriş Yap"
+      $("#la-title").textContent = "Tekrar hoş geldin!"
+      $("#la-sub").textContent = "Seni tekrar gördüğümüze sevindik!"
+      $$("[login-register-only]").map(e=>e.style.display="none")
+      $("#la-switch").innerHTML = "Bir hesaba mı ihtiyacın var? <a onclick=\"Components.Landing.AuthMode('register')\">Kaydol</a>"
+    }
+  }
+
+  Components.Landing.Login = function(){
+    Components.Question({
+      title: Lang("register"),
+      text: $Rendex['Login'](),
+      button: false
+    })
+  }
+
+  Components.Landing.Update()
+
+  documenter.when("#landing-page", function(){
+    Components.Landing.Update()
+  })
+
+  // Ana sayfa (ev) butonuna basinca tanitim gorunumune don
+  documenter.on("click", ".groups a.group[href='/']", function(){
+    if(!$Base.get("#logined") && $("#landing-page")){
+      Components.Landing.ShowMarketing()
+    }
+  })}).bind($Rendex['Explore.Index'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/toggle-next.js
 documenter.on("click","[toggle-next-button]",function(){
@@ -5908,6 +6195,7 @@ Lang.tr = {
   "email": "E-Posta",
   "password": "Parola",
   "register": "Katıl",
+  "login or register": "Giriş Yap / Kayıt Ol",
   "this mail address not accept":"Bu eposta domaini kabul edilmiyor. Eposta adresininizin domain adresi: gmail.com, yahoo.com, outlook.com, hotmail.com, icloud.com, mail.yandex.com, mail.ru, gmx.com, topluyo.com, proton.me adreslerinden biri olabilir",
   "another user has registered with this IP address":"Bu IP adresi ile başka bir kullanıcı son 24 saate kayıt olmuş, kayıt olmak için 24 saat bekleyin yada Google ile giriş yapın",
   "password must be at least 8 characters long": "Parola minimum 8 karakterli olmalıdır",
@@ -9232,6 +9520,12 @@ documenter.on("input", '[view="Form.Profile.Notification"]',function(){
 
 
 
+
+
+
+
+
+
 }).bind($Rendex['Form.Profile'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.js
@@ -9686,7 +9980,15 @@ Components.Turbo.Send = function(data){
 
 
 
+
+
 App.Menu = App.Menu || {}
+
+// CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
+Components.CdnUrl = function(src){
+  if(!src) return ''
+  return src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+}
 
 App.Menu.Target = null
 
@@ -9711,9 +10013,11 @@ App.Menu.ShowOwnProfile = function(button){
   let user = $Base.get('user') || {}
   let book = (typeof ContextMenu != 'undefined') ? ContextMenu.UserProfile : null
   if(!book) return
+  let header = book.querySelector('[user-profile-header]')
+  if(header) header.innerHTML = $Rendex['User.Profile.Card'](user)
   let actions = book.querySelector('[user-profile-actions]')
-  if(actions) actions.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
-  Components.Book.show(button, book)
+  if(actions) actions.innerHTML = $Rendex['User.Menu'](user)
+  Components.Book.show(button, book, "right")
 }
 
 App.Menu.Toggle = function(el){
@@ -9839,6 +10143,8 @@ App.Menu.RefreshIgnoreStyle = function(){
 documenter.on("ready", function(){
   App.Menu.RefreshIgnoreStyle()
 })
+
+
 
 }).bind($Rendex['User.Menu'])()
 

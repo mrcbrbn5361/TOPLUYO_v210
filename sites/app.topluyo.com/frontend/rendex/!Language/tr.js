@@ -113,6 +113,7 @@ Lang.tr = {
   "email": "E-Posta",
   "password": "Parola",
   "register": "Katıl",
+  "login or register": "Giriş Yap / Kayıt Ol",
   "this mail address not accept":"Bu eposta domaini kabul edilmiyor. Eposta adresininizin domain adresi: gmail.com, yahoo.com, outlook.com, hotmail.com, icloud.com, mail.yandex.com, mail.ru, gmx.com, topluyo.com, proton.me adreslerinden biri olabilir",
   "another user has registered with this IP address":"Bu IP adresi ile başka bir kullanıcı son 24 saate kayıt olmuş, kayıt olmak için 24 saat bekleyin yada Google ile giriş yapın",
   "password must be at least 8 characters long": "Parola minimum 8 karakterli olmalıdır",

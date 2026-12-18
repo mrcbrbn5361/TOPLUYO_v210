@@ -1933,7 +1933,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   display:none;
 }
 
-@media screen and (max-width: 600px) {
+@media screen and (max-width: 650px) {
   [tab-panel]{
     position:relative;
     overflow:hidden;
@@ -2592,6 +2592,53 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Online.css */
 [online=null]{
   order:2;
@@ -2656,6 +2703,42 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 [hide-onlines] [online]:not([online="null"]){
   display: none;
+}
+
+/* Basliklar kesilmesin: tek satir + ellipsis, ayar ikonu hep gorunur */
+.right-menu [menu-title]{
+  min-width: 0;
+  gap: .4em;
+}
+.right-menu [menu-title] > div:first-child{
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.right-menu [menu-title] [menu-settings]{
+  flex: 0 0 auto;
+}
+
+/* Karanlik temaya uygun ince kaydirma cubugu */
+.right-menu,
+.right-menu *{
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.18) transparent;
+}
+.right-menu ::-webkit-scrollbar{
+  width: 6px;
+  height: 6px;
+}
+.right-menu ::-webkit-scrollbar-track{
+  background: transparent;
+}
+.right-menu ::-webkit-scrollbar-thumb{
+  background: rgba(255,255,255,.18);
+  border-radius: 3px;
+}
+.right-menu ::-webkit-scrollbar-thumb:hover{
+  background: rgba(255,255,255,.3);
 }
 
 /* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
@@ -4726,6 +4809,9 @@ body[user="1"] [hide-user-1]{
 
 
 
+
+
+
   [user-menu-header]{
     padding:.5em .8em .4em;
     border-bottom:1px solid var(--border, #8884);
@@ -4767,6 +4853,206 @@ body[user="1"] [hide-user-1]{
   }
   [menu-dot][user-menu-note-dot="1"]{
     display:inline-block;
+  }
+  [user-profile-card]{
+    width:100%;
+  }
+  [user-profile-banner]{
+    height:4.2em;
+    background:linear-gradient(120deg, var(--primary, #F2B233), #c98a1e);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  [user-profile-banner] img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  [user-profile-card-body]{
+    padding:0 .8em .8em;
+  }
+  [user-profile-card-id]{
+    margin-top:-1.8em;
+    cursor:pointer;
+    align-items:flex-end;
+  }
+  [user-profile-avatar]{
+    width:4em;
+    height:4em;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--background, #131210);
+    flex:0 0 auto;
+    background:#131210;
+  }
+  [user-profile-name]{
+    display:block;
+    font-size:1.1em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-about]{
+    font-size:.85em;
+    opacity:.85;
+    max-height:4.5em;
+    overflow:hidden;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  [user-profile-edit]{
+    width:100%;
+  }
+
+  /* ---- profil popup duzenlemeleri ---- */
+  /* Kart: banner kenarlara tam otursun */
+  #user-profile-book,
+  #user-profile-book [book]{
+    padding:0;
+    overflow:hidden;
+    border-radius:var(--radius-md, 12px);
+    background:var(--surface-1, #1d1a15);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  #user-profile-book [book]{
+    width:300px;
+    max-width:calc(100vw - 1em);
+  }
+  [user-profile-card]{
+    width:100%;
+    overflow:hidden;
+    border-radius:var(--radius-md, 12px) var(--radius-md, 12px) 0 0;
+  }
+  /* Banner: sabit yukseklik, kenarlara tam oturuk */
+  [user-profile-banner]{
+    height:96px;
+    margin:0;
+    background:linear-gradient(120deg, var(--primary, #F2B233), color-mix(in srgb, var(--primary, #F2B233) 60%, #000));
+    cursor:pointer;
+    overflow:hidden;
+  }
+  [user-profile-banner] img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  [user-profile-card-body]{
+    padding:0;
+  }
+  /* Avatar banner'a yari yariya binsin, isim blogu banner altindan baslasin */
+  [user-profile-card-id]{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:0 16px 12px;
+    margin:0;
+    cursor:pointer;
+  }
+  [user-profile-avatar]{
+    width:72px;
+    height:72px;
+    margin-top:-36px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid var(--surface-1, #1d1a15);
+    flex:none;
+    z-index:1;
+    position:relative;
+    background:var(--surface-1, #1d1a15);
+  }
+  [user-profile-card-id] > div:last-child{
+    min-width:0;
+    padding-top:8px;
+    line-height:1.2;
+  }
+  [user-profile-name]{
+    display:block;
+    font-size:16px;
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-card-id] > div:last-child > div{
+    font-size:13px;
+    opacity:.7;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-edit]{
+    width:calc(100% - 32px);
+    margin:8px 16px 0;
+  }
+
+  /* ---- menu listeleri: hepsi tek tip ---- */
+  #user-profile-book [user-profile-actions]{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:6px;
+  }
+  #user-profile-book .context-menu-item,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]){
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:14px;
+    line-height:1.4;
+    min-height:40px;
+    padding:0 12px;
+    border-radius:.6em;
+    cursor:pointer;
+    margin:0;
+  }
+  #user-profile-book .context-menu-item:hover,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]):hover{
+    background:var(--hover);
+  }
+  #user-profile-book [documenter-icon]{
+    width:1.4em;
+    height:1.4em;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #user-profile-book [documenter-icon] svg{
+    width:1.2em;
+    height:1.2em;
+  }
+  #user-profile-book .context-menu-item [menu-arrow]{
+    margin-left:auto;
+  }
+  [user-profile-badges]{
+    flex-wrap:wrap;
+  }
+  [user-profile-badge]{
+    font-size:.7em;
+    background:#ffffff14;
+    border:1px solid #ffffff1a;
+    border-radius:1em;
+    padding:.1em .6em;
+    white-space:nowrap;
+  }
+  #user-profile-book [user-profile-box]{
+    background:#ffffff0d;
+    border-radius:.8em;
+    margin:.35em .5em;
+    padding:.2em;
+    overflow:hidden;
+  }
+  #user-profile-book [user-profile-box] .context-menu-item{
+    border-radius:.6em;
+  }
+  #user-profile-book [user-profile-box-danger]{
+    color:#e5484d;
+  }
+  #user-profile-book .context-menu-separator{
+    display:none;
   }
   .context-menu-submenu:not([hidden]){
     margin-left:.6em;

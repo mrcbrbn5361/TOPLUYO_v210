@@ -21,6 +21,7 @@ func Upload(w http.ResponseWriter, r *http.Request) {
     "badge":       20480,  // 20KB
     "crew":        10240,  // 10KB
     "profile":     40920,  // 40KB
+    "banner":      120240, // ~120KB
     "group":       40920,  // 40KB
     "channel":     10240,  // 10KB
     "app/icon":    10240,  // 10KB
@@ -69,6 +70,9 @@ func Upload(w http.ResponseWriter, r *http.Request) {
   // type_code'un alt klasör oluşturmasını güvenli hale getirme
   if type_code == "profile" {
     subFolder = "profile"
+    file_name = subFolder + "/" + IntegerToString( Func_User_ID(r)) + "-" + random_hex(24) + file_format
+  } else if type_code == "banner" {
+    subFolder = "banner"
     file_name = subFolder + "/" + IntegerToString( Func_User_ID(r)) + "-" + random_hex(24) + file_format
   } else if type_code == "app/icon" || type_code == "app/image" {
     subFolder = type_code // İçinde "/" barındırabilir ama whitelist'ten geldiği için güvenli

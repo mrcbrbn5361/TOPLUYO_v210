@@ -10,7 +10,12 @@ documenter.on("click","[image-selector]",function(){
   documenter.readImage().then(src=>{
     this.parent.classList.add("loading")
 
-    Components.Image.resizeBase64Image(src,size).then(e=>{
+    // Banner: 17:6 oranina otomatik kirp (1360x480)
+    let resized = (type == "banner")
+      ? Components.Image.cropToRatio(src, 1360, 480, max)
+      : Components.Image.resizeBase64Image(src, size)
+
+    resized.then(e=>{
       
       if( e.length/1024 > max ){
         this.parent.classList.remove("loading")
@@ -26,12 +31,56 @@ documenter.on("click","[image-selector]",function(){
           documenter.alert.error(Lang(e.message))
         }
       })
+    }).catch(error=>{
+      this.parent.classList.remove("loading")
+      if(error && error.message == "min-size"){
+        documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+      }
     })
   })
 })
 
 
 Components.Image = {}
+
+// Goruntuyu hedef orana gore ortalayarak kirpar (banner: 17:6 -> 1360x480)
+// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
+Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.width < 680 || img.height < 240) {
+        reject(new Error("min-size"));
+        return;
+      }
+      const ratio = targetWidth / targetHeight;
+      let sw = img.width;
+      let sh = img.height;
+      if (sw / sh > ratio) {
+        sw = Math.round(sh * ratio);
+      } else {
+        sh = Math.round(sw / ratio);
+      }
+      const sx = Math.round((img.width - sw) / 2);
+      const sy = Math.round((img.height - sh) / 2);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+      const qualities = [0.85, 0.7, 0.55, 0.4];
+      let out = canvas.toDataURL("image/webp", qualities[0]);
+      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
+        out = canvas.toDataURL("image/webp", qualities[i]);
+      }
+      resolve(out);
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
 
 Components.Image.resizeBase64Image = function(base64, maxSize) {
   return new Promise((resolve, reject) => {

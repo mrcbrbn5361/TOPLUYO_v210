@@ -13,6 +13,7 @@ func Route_User_Set_Profile(r *TopluyoRequest, param *TopluyoParameters) Respons
   }
 
   image := String(param,"image")
+  background := String(param,"background")
   name := strings.TrimSpace( String(param,"name") )
   nick := Nickify(String(param,"nick"))
   about_me := String(param,"about_me")
@@ -81,6 +82,17 @@ func Route_User_Set_Profile(r *TopluyoRequest, param *TopluyoParameters) Respons
         error_messages += "image change error;;"
       }else{
         //signal += ">=member."+IntegerToString(user_id)+".image " + ToJson(u.Image) +"\n"
+      }
+    }
+  }
+
+  //@ BACKGROUND (afis/banner)
+  if( user.Background!=background ){
+    if( background!="" && strings.HasPrefix(background, "https://cdn.topluyo.com/")==false ){
+      error_messages += "background upload error;;"
+    }else{
+      if(Update("UPDATE `user` SET `background`=? WHERE `id`=?",background,user_id)==0){
+        error_messages += "background change error;;"
       }
     }
   }

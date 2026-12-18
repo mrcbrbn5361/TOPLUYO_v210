@@ -34,6 +34,42 @@
   display: none;
 }
 
+/* Basliklar kesilmesin: tek satir + ellipsis, ayar ikonu hep gorunur */
+.right-menu [menu-title]{
+  min-width: 0;
+  gap: .4em;
+}
+.right-menu [menu-title] > div:first-child{
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.right-menu [menu-title] [menu-settings]{
+  flex: 0 0 auto;
+}
+
+/* Karanlik temaya uygun ince kaydirma cubugu */
+.right-menu,
+.right-menu *{
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.18) transparent;
+}
+.right-menu ::-webkit-scrollbar{
+  width: 6px;
+  height: 6px;
+}
+.right-menu ::-webkit-scrollbar-track{
+  background: transparent;
+}
+.right-menu ::-webkit-scrollbar-thumb{
+  background: rgba(255,255,255,.18);
+  border-radius: 3px;
+}
+.right-menu ::-webkit-scrollbar-thumb:hover{
+  background: rgba(255,255,255,.3);
+}
+
 /* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
 [view=group-right-menu] [menu-title]:has(+ [hide-offlines]){
   display: none;
