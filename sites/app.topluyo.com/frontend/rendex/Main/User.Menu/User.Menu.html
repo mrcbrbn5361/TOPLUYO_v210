@@ -52,27 +52,27 @@
   $> let blocked = !!$Base.get('blocked.'+target.id)
 
   <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">
-    <div documenter-icon="profile"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
     {{ Lang('profile') }}
   </div>
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">
-    <b style="width:1.25em;text-align:center;font-size:1.1em;">@</b>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>
     {{ Lang('mention') }}
   </div>
   @end
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">
-    <div documenter-icon="email"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>
     {{ Lang('send message') }}
   </div>
   @end
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">
-    <div documenter-icon="edit"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
     {{ Lang('note') }}
     <space></space>
     <span menu-dot user-menu-note-dot="{{ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }}"></span>
@@ -82,19 +82,19 @@
   <div class="context-menu-separator"></div>
 
   <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="build"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>
     {{ Lang('apps') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
 
   @if(!isMe)
   <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="plus"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>
     {{ Lang('invite to server') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
   @end
@@ -102,22 +102,22 @@
   @if(!isMe)
     @if(accept==-1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="person-add"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
         {{ Lang('add friend') }}
       </div>
     @elseif(accept==0 && direction==1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="times"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
         {{ Lang('cancel add request') }}
       </div>
     @elseif(accept==0 && direction==-1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="person-add"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
         {{ Lang('accept friend') }}
       </div>
     @elseif(accept==1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="user"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
         {{ Lang('remove friend') }}
       </div>
     @end
@@ -125,7 +125,7 @@
 
   @if(!isMe)
   <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">
-    <div documenter-icon="visibility_lock"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>
     <span user-menu-ignore-text="{{ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }}">{{ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }}</span>
   </div>
   @end
@@ -133,12 +133,12 @@
   @if(!isMe)
     @if(!blocked)
     <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
-      <div documenter-icon="block"></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('block this user') }}
     </div>
     @else
     <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
-      <div documenter-icon="block"></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('unblock this user') }}
     </div>
     @end
@@ -146,16 +146,16 @@
 
   @if(Route.group_id)
   <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="verify"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
     {{ Lang('roles') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
   @end
 
   <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">
-    <div documenter-icon="copy"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
     {{ Lang('copy user id') }}
   </div>
 </rendex>

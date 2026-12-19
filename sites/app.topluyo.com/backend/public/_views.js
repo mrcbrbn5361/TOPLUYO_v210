@@ -1216,47 +1216,7 @@ _ += `  </style>\n`;
 _ += `  <div class="lp-shell" id="landing-marketing">\n`;
 
 _ += `    <!-- HERO -->\n`;
-_ += `    <section class="lp-hero">\n`;
-_ += `      <div class="lp-hero-text">\n`;
-_ += `        <h1>Grup sohbeti<br><b>tam eğlence</b></h1>\n`;
-_ += `        <p>Engelsiz Meydan; herkes için erişilebilir, Türkçe topluluk ve sohbet platformu. Odalara katıl, insanlarla tanış, sesli sohbetlerde takıl.</p>\n`;
-_ += `        <div class="lp-buttons">\n`;
-_ += `          <button class="lp-btn lp-btn-primary" onclick="Components.Landing.OpenBrowser()">Tarayıcıda Aç</button>\n`;
-_ += `          <button class="lp-btn lp-btn-ghost" onclick="Components.Landing.ShowAuth()">Giriş Yap</button>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="lp-hero-art">\n`;
-_ += `        <div class="lp-window">\n`;
-_ += `          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>\n`;
-_ += `          <div class="lp-chat">\n`;
-_ += `            <div class="lp-msg">\n`;
-_ += `              <div class="lp-avatar"></div>\n`;
-_ += `              <div class="lp-msg-body">\n`;
-_ += `                <div class="lp-msg-name">Selin <span>bugün 20:14</span></div>\n`;
-_ += `                <div class="lp-reply-line">Mirac: Hoş geldiniz meydana!</div>\n`;
-_ += `                <div class="lp-bubble">Merhaba! Sesli odaya katılabilir miyim?</div>\n`;
-_ += `                <div class="lp-reactions"><span class="lp-reaction mine">👍 2</span><span class="lp-reaction">🎉 1</span></div>\n`;
-_ += `              </div>\n`;
-_ += `            </div>\n`;
-_ += `            <div class="lp-msg">\n`;
-_ += `              <div class="lp-avatar g2"></div>\n`;
-_ += `              <div class="lp-msg-body">\n`;
-_ += `                <div class="lp-msg-name">Mirac <span>bugün 20:15</span></div>\n`;
-_ += `                <div class="lp-bubble">Tabii, buyur gel — mikrofon açık 🎤</div>\n`;
-_ += `              </div>\n`;
-_ += `            </div>\n`;
-_ += `            <div class="lp-msg">\n`;
-_ += `              <div class="lp-avatar g3"></div>\n`;
-_ += `              <div class="lp-msg-body">\n`;
-_ += `                <div class="lp-msg-name">Ayşe <span>bugün 20:16</span></div>\n`;
-_ += `                <div class="lp-bubble">Ben de geldim! Ekran okuyucuyla her şey tertemiz okunuyor 👏</div>\n`;
-_ += `              </div>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `          <div class="lp-composer"><span>Mesaj gönder…</span><span class="lp-send">Gönder</span></div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </section>\n`;
+_ += `    ${ $Rendex['Hero']() }\n`;
 
 _ += `    <!-- ÖZELLİK 1: sohbet -->\n`;
 _ += `    <section class="lp-feature">\n`;
@@ -1662,7 +1622,7 @@ if ($group['is_live']) {
 _ += `            <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $group['viewer_count'] })</span> </b>\n`;
 }
 _ += `          <div favicon style="font-size:82px;">\n`;
-_ += `            <img src="${ $group['image'] }" />\n`;
+_ += `            <img src="${ Components.CdnUrl($group['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" />\n`;
 _ += `          </div>\n`;
 _ += `          <div explore-index-group-box flex-y gap space>\n`;
 _ += `            <b explore-index-group-name>${ $group['name'] }</b>\n`;
@@ -1702,7 +1662,7 @@ if ($_['is_live']) {
 _ += `      <b explore-index-group-is-live>${ Lang("live") } <span mute>(${ $_['viewer_count'] })</span> </b>\n`;
 }
 _ += `    <div favicon style="font-size:82px;">\n`;
-_ += `      <img src="${ $_['image'] }" />\n`;
+_ += `      <img src="${ Components.CdnUrl($_['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" />\n`;
 _ += `    </div>\n`;
 _ += `    <div explore-index-group-box flex-y gap space>\n`;
 _ += `      <b explore-index-group-name>${ $_['name'] }</b>\n`;
@@ -2364,8 +2324,8 @@ _ += `</div>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html
 $Rendex["ContextMenuMember"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMember"];
 let _ = "";
-_ += `<div id="context-menu-member" class="context-menu" style="min-width:16em;">\n`;
-_ += `</div>\n`;
+_ += `<div id="context-menu-member" class="context-menu" style="min-width:16em;">\n`;
+_ += `</div>\n`;
 ;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html
 $Rendex["ContextMenuMemberInfo"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo"];
@@ -4858,48 +4818,48 @@ _ += `</div>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html
 $Rendex["ContextMenuUserProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserProfile"];
 let _ = "";
-_ += `<div id="user-profile-book">\n`;
-_ += `  <div book flex-y user-profile-book-inner role="menu" aria-label="Kullanıcı menüsü">\n`;
-_ += `    <div user-profile-header></div>\n`;
+_ += `<div id="user-profile-book">\n`;
+_ += `  <div book flex-y user-profile-book-inner role="menu" aria-label="Kullanıcı menüsü">\n`;
+_ += `    <div user-profile-header></div>\n`;
 
-_ += `    <div user-profile-box>\n`;
-_ += `      <div user-profile-actions></div>\n`;
-_ += `    </div>\n`;
+_ += `    <div user-profile-box>\n`;
+_ += `      <div user-profile-actions></div>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div user-profile-box>\n`;
-_ += `      <div out-content flex-x center gap hover padding onclick="\n`;
-_ += `        Components.Book.hide()\n`;
-_ += `        Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
-_ += `      ">\n`;
-_ += `        <div documenter-icon="qr"></div>\n`;
-_ += `        ${ Lang('connect a device with qr') }\n`;
-_ += `      </div>\n`;
+_ += `    <div user-profile-box>\n`;
+_ += `      <div out-content flex-x center gap hover padding onclick="\n`;
+_ += `        Components.Book.hide()\n`;
+_ += `        Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
+_ += `      ">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-scan-qr-code"/></svg>\n`;
+_ += `        ${ Lang('connect a device with qr') }\n`;
+_ += `      </div>\n`;
 
-_ += `      <div flex-x center gap hover padding onclick="\n`;
-_ += `        document.documentElement.classList.toggle('theme-dark');\n`;
-_ += `        document.documentElement.classList.toggle('theme-light');\n`;
-_ += `        localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';\n`;
-_ += `      ">\n`;
-_ += `        <div flex-x>\n`;
-_ += `          <svg xmlns="http://www.w3.org/2000/svg" style="width: 1.5em;height: 1.5em;" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 80q-83 0-141.5-58.5T280-480q0-83 58.5-141.5T480-680q83 0 141.5 58.5T680-480q0 83-58.5 141.5T480-280ZM200-440H40v-80h160v80Zm720 0H760v-80h160v80ZM440-760v-160h80v160h-80Zm0 720v-160h80v160h-80ZM256-650l-101-97 57-59 96 100-52 56Zm492 496-97-101 53-55 101 97-57 59Zm-98-550 97-101 59 57-100 96-56-52ZM154-212l101-97 55 53-97 101-59-57Zm326-268Z"/></svg>\n`;
-_ += `        </div>\n`;
-_ += `        ${ Lang('change theme') }\n`;
-_ += `      </div>\n`;
+_ += `      <div flex-x center gap hover padding onclick="\n`;
+_ += `        document.documentElement.classList.toggle('theme-dark');\n`;
+_ += `        document.documentElement.classList.toggle('theme-light');\n`;
+_ += `        localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';\n`;
+_ += `      ">\n`;
+_ += `        <div flex-x>\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>\n`;
+_ += `        </div>\n`;
+_ += `        ${ Lang('change theme') }\n`;
+_ += `      </div>\n`;
 
-_ += `      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
-_ += `        <div documenter-icon="settings"></div>\n`;
-_ += `        ${ Lang('settings') }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
+_ += `      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg>\n`;
+_ += `        ${ Lang('settings') }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div user-profile-box user-profile-box-danger>\n`;
-_ += `      <div flex-x center gap hover padding onclick='User.logout()'>\n`;
-_ += `        <div documenter-icon="power"></div>\n`;
-_ += `        ${ Lang('logout') }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
+_ += `    <div user-profile-box user-profile-box-danger>\n`;
+_ += `      <div flex-x center gap hover padding onclick='User.logout()'>\n`;
+_ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>\n`;
+_ += `        ${ Lang('logout') }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 ;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html
 $Rendex["Form.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile"];
@@ -4907,32 +4867,32 @@ let _ = "";
 _ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
 _ += `  <div tab-title></div>\n`;
 _ += `  <div tab-menus>\n`;
-_ += `    <div tab-menu><div documenter-icon="profile"></div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
 
 _ += `      <div flex-y>\n`;
 _ += `        <div>${ Lang('my profile') }</div>\n`;
 _ += `        <div muted>${ Lang('image,name,nick,about_me') }</div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="socials"></div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
 _ += `      <div flex-y>\n`;
 _ += `        <div>${ Lang('accounts') }</div>\n`;
 _ += `        <div muted>${ Lang('social accounts') }</div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="user_key"></div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-key"/></svg>\n`;
 _ += `      <div flex-y>\n`;
 _ += `        <div>${ Lang('security') }</div>\n`;
 _ += `        <div muted>${ Lang('email,2fa,password') }</div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
-_ += `    <div tab-menu><div documenter-icon="visibility_lock"></div>${ Lang('permissions') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="dangerous"></div>${ Lang('blocked users') }</div>\n`;
-_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>${ Lang('devices' ) }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="notification"></div>${ Lang('notifications') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="shortcuts"></div>${ Lang('shortcuts') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="theme"></div>${ Lang('theme') }</div>\n`;
-_ += `    <div tab-menu><div documenter-icon="console"></div>${ Lang('developer console') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>${ Lang('permissions') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-x"/></svg>${ Lang('blocked users') }</div>\n`;
+_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>${ Lang('devices' ) }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>${ Lang('notifications') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>${ Lang('shortcuts') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>${ Lang('theme') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-square-terminal"/></svg>${ Lang('developer console') }</div>\n`;
 _ += `  </div>\n`;
 _ += `  <div tab-areas>\n`;
 _ += `    <div tab-area>\n`;
@@ -5196,98 +5156,98 @@ _ += `</div>\n`;
 
 
 
-_ += `<style>\n`;
-_ += `  /* ---- Ayarlar penceresi duzenlemeleri ---- */\n`;
+_ += `<style>\n`;
+_ += `  /* ---- Ayarlar penceresi duzenlemeleri ---- */\n`;
 
-_ += `  /* Genis ekran: daha genis modal */\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
-_ += `    max-width:900px;\n`;
-_ += `    width:min(94vw, 900px);\n`;
-_ += `    height:min(88vh, 760px);\n`;
-_ += `    display:flex;\n`;
-_ += `    flex-direction:column;\n`;
-_ += `    -webkit-backdrop-filter:none;\n`;
-_ += `    backdrop-filter:none;\n`;
-_ += `  }\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
-_ += `    flex:1;\n`;
-_ += `    min-height:0;\n`;
-_ += `    overflow:hidden;\n`;
-_ += `    display:flex;\n`;
-_ += `    flex-direction:column;\n`;
-_ += `    padding:0;\n`;
-_ += `  }\n`;
-_ += `  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }\n`;
-_ += `  @media (min-width:651px){\n`;
-_ += `    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }\n`;
-_ += `  }\n`;
-_ += `  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }\n`;
-_ += `  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }\n`;
+_ += `  /* Genis ekran: daha genis modal */\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `    max-width:900px;\n`;
+_ += `    width:min(94vw, 900px);\n`;
+_ += `    height:min(88vh, 760px);\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    -webkit-backdrop-filter:none;\n`;
+_ += `    backdrop-filter:none;\n`;
+_ += `  }\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    flex:1;\n`;
+_ += `    min-height:0;\n`;
+_ += `    overflow:hidden;\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    padding:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }\n`;
+_ += `  @media (min-width:651px){\n`;
+_ += `    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }\n`;
+_ += `  }\n`;
+_ += `  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }\n`;
+_ += `  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }\n`;
 
-_ += `  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */\n`;
-_ += `  [tab-area] div:has(> [topluyo-modal-confirm-button]){\n`;
-_ += `    position:sticky;\n`;
-_ += `    bottom:-1em;\n`;
-_ += `    z-index:3;\n`;
-_ += `    background:var(--surface-1, #131210);\n`;
-_ += `    padding:.6em 0;\n`;
-_ += `  }\n`;
+_ += `  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */\n`;
+_ += `  [tab-area] div:has(> [topluyo-modal-confirm-button]){\n`;
+_ += `    position:sticky;\n`;
+_ += `    bottom:-1em;\n`;
+_ += `    z-index:3;\n`;
+_ += `    background:var(--surface-1, #131210);\n`;
+_ += `    padding:.6em 0;\n`;
+_ += `  }\n`;
 
-_ += `  /* Kaydirma cubuklari: ince ve koyu temaya uygun */\n`;
-_ += `  [tab-menus], [tab-area],\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
-_ += `    scrollbar-width:thin;\n`;
-_ += `    scrollbar-color: rgba(255,255,255,.18) transparent;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{\n`;
-_ += `    width:6px; height:6px;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{\n`;
-_ += `    background:transparent;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{\n`;
-_ += `    background:rgba(255,255,255,.18); border-radius:3px;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{\n`;
-_ += `    background:rgba(255,255,255,.3);\n`;
-_ += `  }\n`;
+_ += `  /* Kaydirma cubuklari: ince ve koyu temaya uygun */\n`;
+_ += `  [tab-menus], [tab-area],\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    scrollbar-width:thin;\n`;
+_ += `    scrollbar-color: rgba(255,255,255,.18) transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{\n`;
+_ += `    width:6px; height:6px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{\n`;
+_ += `    background:transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{\n`;
+_ += `    background:rgba(255,255,255,.18); border-radius:3px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{\n`;
+_ += `    background:rgba(255,255,255,.3);\n`;
+_ += `  }\n`;
 
-_ += `  /* Orta genislik: formlar daralmasin */\n`;
-_ += `  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }\n`;
-_ += `  [tab-area] input, [tab-area] textarea, [tab-area] select{\n`;
-_ += `    min-width:0; max-width:100%; box-sizing:border-box;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div,\n`;
-_ += `  [tab-area] [topluyo-form] > div{\n`;
-_ += `    min-width:0;\n`;
-_ += `    flex-wrap:wrap;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div > div:first-child,\n`;
-_ += `  [tab-area] [topluyo-form] > div > div:first-child{\n`;
-_ += `    flex:0 1 auto;\n`;
-_ += `    min-width:0;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div > div:last-child,\n`;
-_ += `  [tab-area] [topluyo-form] > div > div:last-child{\n`;
-_ += `    flex:1 1 12em;\n`;
-_ += `    min-width:0;\n`;
-_ += `  }\n`;
+_ += `  /* Orta genislik: formlar daralmasin */\n`;
+_ += `  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }\n`;
+_ += `  [tab-area] input, [tab-area] textarea, [tab-area] select{\n`;
+_ += `    min-width:0; max-width:100%; box-sizing:border-box;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div,\n`;
+_ += `  [tab-area] [topluyo-form] > div{\n`;
+_ += `    min-width:0;\n`;
+_ += `    flex-wrap:wrap;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:first-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:first-child{\n`;
+_ += `    flex:0 1 auto;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:last-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:last-child{\n`;
+_ += `    flex:1 1 12em;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
 
-_ += `  /* Mobil / dar ekran: neredeyse tam ekran modal */\n`;
-_ += `  @media (max-width:650px){\n`;
-_ += `    .topluyo-modal:has([tab-panel]){\n`;
-_ += `      overflow-x:hidden;\n`;
-_ += `    }\n`;
-_ += `    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
-_ += `      width:100vw;\n`;
-_ += `      max-width:100vw;\n`;
-_ += `      height:100dvh;\n`;
-_ += `      max-height:100dvh;\n`;
-_ += `      border-radius:0;\n`;
-_ += `      border:none;\n`;
-_ += `    }\n`;
-_ += `    [tab-menu]{ padding:.8em; }\n`;
-_ += `  }\n`;
+_ += `  /* Mobil / dar ekran: neredeyse tam ekran modal */\n`;
+_ += `  @media (max-width:650px){\n`;
+_ += `    .topluyo-modal:has([tab-panel]){\n`;
+_ += `      overflow-x:hidden;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `      width:100vw;\n`;
+_ += `      max-width:100vw;\n`;
+_ += `      height:100dvh;\n`;
+_ += `      max-height:100dvh;\n`;
+_ += `      border-radius:0;\n`;
+_ += `      border:none;\n`;
+_ += `    }\n`;
+_ += `    [tab-menu]{ padding:.8em; }\n`;
+_ += `  }\n`;
 _ += `</style>\n`;
 ;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html -> Form.Profile.Notification 
@@ -5449,163 +5409,163 @@ _ += `</div>\n`;;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/Login/Login_WithEmail.html
 $Rendex["Login_WithEmail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login_WithEmail"];
 let _ = "";
-_ += `<form login-form flex-y gap-1\n`;
-_ += `  style="padding:2em;padding-top:1em;"\n`;
-_ += `  topluyo-form autocomplete="on" method="post"\n`;
-_ += `  api="/!api/user/login" \n`;
-_ += `  ondone="\n`;
-_ += `    if(response.message=='login success'){\n`;
-_ += `      const formData = new URLSearchParams();\n`;
-_ += `      formData.append('access', response.data);\n`;
-_ += `      fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})\n`;
-_ += `        .then(accessResponse => {\n`;
-_ += `          if (!accessResponse.ok) throw new Error('Access endpoint returned HTTP ' + accessResponse.status);\n`;
-_ += `          return accessResponse.json();\n`;
-_ += `        })\n`;
-_ += `        .then(data => {\n`;
-_ += `          Components.Modal.hide();\n`;
-_ += `          Route.api({api:'/!api/user/info',setify:'user'});\n`;
-_ += `          history.pushState({}, 'Engelsiz Meydan');\n`;
-_ += `          Route.connectDirect();\n`;
-_ += `        })\n`;
-_ += `        .catch(error => {\n`;
-_ += `          console.error('Email login token exchange failed:', error);\n`;
-_ += `          documenter.alert.error(Lang('error'));\n`;
-_ += `        });\n`;
-_ += `    } else if(response.message=='email sended'){\n`;
-_ += `      $('[login-verify-box]').style.display='flex';\n`;
-_ += `      documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');\n`;
-_ += `    } else if((response.message||'').includes('not verified')){\n`;
-_ += `      $('[login-verify-box]').style.display='flex';\n`;
-_ += `      documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');\n`;
-_ += `    } else {\n`;
-_ += `      documenter.alert.status(response);\n`;
-_ += `    }\n`;
-_ += `  " \n`;
-_ += `>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `    .topluyo-modal-title{\n`;
-_ += `      padding-left:2em;\n`;
-_ += `    }\n`;
-_ += `    [login-tabs]{\n`;
-_ += `      display:flex;\n`;
-_ += `      gap:.35em;\n`;
-_ += `      margin-bottom:.75em;\n`;
-_ += `      padding:.25em;\n`;
-_ += `      background: var(--surface-2, #181B28);\n`;
-_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
-_ += `      border-radius: var(--radius-sm, 10px);\n`;
-_ += `    }\n`;
-_ += `    [login-tab]{\n`;
-_ += `      flex:1;\n`;
-_ += `      text-align:center;\n`;
-_ += `      padding:.45em .5em;\n`;
-_ += `      border-radius: var(--radius-xs, 6px);\n`;
-_ += `      font-weight:700;\n`;
-_ += `      font-size:.9em;\n`;
-_ += `      cursor:pointer;\n`;
-_ += `      opacity:.65;\n`;
-_ += `      transition: background .18s, opacity .18s, color .18s;\n`;
-_ += `    }\n`;
-_ += `    [login-tab]:hover{\n`;
-_ += `      opacity:1;\n`;
-_ += `      background: var(--hover, rgba(255,255,255,.07));\n`;
-_ += `    }\n`;
-_ += `    [login-tab].active{\n`;
-_ += `      opacity:1;\n`;
-_ += `      background: var(--primary, #F2B233);\n`;
-_ += `      color: var(--primary-text, #1A1508);\n`;
-_ += `    }\n`;
-_ += `    [login-verify-box]{\n`;
-_ += `      background: var(--surface-2, #181B28);\n`;
-_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
-_ += `      border-radius: var(--radius-sm, 10px);\n`;
-_ += `      padding: .8em;\n`;
-_ += `    }\n`;
-_ += `    .auth-field{\n`;
-_ += `      display:flex;\n`;
-_ += `      flex-direction:column;\n`;
-_ += `      gap:.3em;\n`;
-_ += `    }\n`;
-_ += `    .auth-field > label{\n`;
-_ += `      font-size:.72em;\n`;
-_ += `      font-weight:800;\n`;
-_ += `      letter-spacing:.06em;\n`;
-_ += `      text-transform:uppercase;\n`;
-_ += `      color: var(--text-muted, rgba(244,241,234,.6));\n`;
-_ += `      padding-left:.15em;\n`;
-_ += `    }\n`;
-_ += `    .auth-field > input{\n`;
-_ += `      width:100%;\n`;
-_ += `      margin:0;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
+_ += `<form login-form flex-y gap-1\n`;
+_ += `  style="padding:2em;padding-top:1em;"\n`;
+_ += `  topluyo-form autocomplete="on" method="post"\n`;
+_ += `  api="/!api/user/login" \n`;
+_ += `  ondone="\n`;
+_ += `    if(response.message=='login success'){\n`;
+_ += `      const formData = new URLSearchParams();\n`;
+_ += `      formData.append('access', response.data);\n`;
+_ += `      fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})\n`;
+_ += `        .then(accessResponse => {\n`;
+_ += `          if (!accessResponse.ok) throw new Error('Access endpoint returned HTTP ' + accessResponse.status);\n`;
+_ += `          return accessResponse.json();\n`;
+_ += `        })\n`;
+_ += `        .then(data => {\n`;
+_ += `          Components.Modal.hide();\n`;
+_ += `          Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `          history.pushState({}, 'Engelsiz Meydan');\n`;
+_ += `          Route.connectDirect();\n`;
+_ += `        })\n`;
+_ += `        .catch(error => {\n`;
+_ += `          console.error('Email login token exchange failed:', error);\n`;
+_ += `          documenter.alert.error(Lang('error'));\n`;
+_ += `        });\n`;
+_ += `    } else if(response.message=='email sended'){\n`;
+_ += `      $('[login-verify-box]').style.display='flex';\n`;
+_ += `      documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');\n`;
+_ += `    } else if((response.message||'').includes('not verified')){\n`;
+_ += `      $('[login-verify-box]').style.display='flex';\n`;
+_ += `      documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');\n`;
+_ += `    } else {\n`;
+_ += `      documenter.alert.status(response);\n`;
+_ += `    }\n`;
+_ += `  " \n`;
+_ += `>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-footer{\n`;
+_ += `      display:none;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal-title{\n`;
+_ += `      padding-left:2em;\n`;
+_ += `    }\n`;
+_ += `    [login-tabs]{\n`;
+_ += `      display:flex;\n`;
+_ += `      gap:.35em;\n`;
+_ += `      margin-bottom:.75em;\n`;
+_ += `      padding:.25em;\n`;
+_ += `      background: var(--surface-2, #181B28);\n`;
+_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
+_ += `      border-radius: var(--radius-sm, 10px);\n`;
+_ += `    }\n`;
+_ += `    [login-tab]{\n`;
+_ += `      flex:1;\n`;
+_ += `      text-align:center;\n`;
+_ += `      padding:.45em .5em;\n`;
+_ += `      border-radius: var(--radius-xs, 6px);\n`;
+_ += `      font-weight:700;\n`;
+_ += `      font-size:.9em;\n`;
+_ += `      cursor:pointer;\n`;
+_ += `      opacity:.65;\n`;
+_ += `      transition: background .18s, opacity .18s, color .18s;\n`;
+_ += `    }\n`;
+_ += `    [login-tab]:hover{\n`;
+_ += `      opacity:1;\n`;
+_ += `      background: var(--hover, rgba(255,255,255,.07));\n`;
+_ += `    }\n`;
+_ += `    [login-tab].active{\n`;
+_ += `      opacity:1;\n`;
+_ += `      background: var(--primary, #F2B233);\n`;
+_ += `      color: var(--primary-text, #1A1508);\n`;
+_ += `    }\n`;
+_ += `    [login-verify-box]{\n`;
+_ += `      background: var(--surface-2, #181B28);\n`;
+_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
+_ += `      border-radius: var(--radius-sm, 10px);\n`;
+_ += `      padding: .8em;\n`;
+_ += `    }\n`;
+_ += `    .auth-field{\n`;
+_ += `      display:flex;\n`;
+_ += `      flex-direction:column;\n`;
+_ += `      gap:.3em;\n`;
+_ += `    }\n`;
+_ += `    .auth-field > label{\n`;
+_ += `      font-size:.72em;\n`;
+_ += `      font-weight:800;\n`;
+_ += `      letter-spacing:.06em;\n`;
+_ += `      text-transform:uppercase;\n`;
+_ += `      color: var(--text-muted, rgba(244,241,234,.6));\n`;
+_ += `      padding-left:.15em;\n`;
+_ += `    }\n`;
+_ += `    .auth-field > input{\n`;
+_ += `      width:100%;\n`;
+_ += `      margin:0;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 
-_ += `  <div login-tabs>\n`;
-_ += `    <div login-tab="login" class="active" onclick="\n`;
-_ += `      this.classList.add('active');\n`;
-_ += `      document.querySelector('[login-tab=register]').classList.remove('active');\n`;
-_ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/login');\n`;
-_ += `      document.querySelector('[login-submit]').textContent = 'Giriş Yap';\n`;
-_ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });\n`;
-_ += `    ">Giriş</div>\n`;
-_ += `    <div login-tab="register" onclick="\n`;
-_ += `      this.classList.add('active');\n`;
-_ += `      document.querySelector('[login-tab=login]').classList.remove('active');\n`;
-_ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/register');\n`;
-_ += `      document.querySelector('[login-submit]').textContent = 'Kayıt Ol';\n`;
-_ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });\n`;
-_ += `    ">Kayıt</div>\n`;
-_ += `  </div>\n`;
+_ += `  <div login-tabs>\n`;
+_ += `    <div login-tab="login" class="active" onclick="\n`;
+_ += `      this.classList.add('active');\n`;
+_ += `      document.querySelector('[login-tab=register]').classList.remove('active');\n`;
+_ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/login');\n`;
+_ += `      document.querySelector('[login-submit]').textContent = 'Giriş Yap';\n`;
+_ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });\n`;
+_ += `    ">Giriş</div>\n`;
+_ += `    <div login-tab="register" onclick="\n`;
+_ += `      this.classList.add('active');\n`;
+_ += `      document.querySelector('[login-tab=login]').classList.remove('active');\n`;
+_ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/register');\n`;
+_ += `      document.querySelector('[login-submit]').textContent = 'Kayıt Ol';\n`;
+_ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });\n`;
+_ += `    ">Kayıt</div>\n`;
+_ += `  </div>\n`;
 
-_ += `  <input type="number" name="ref" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+_ += `  <input type="number" name="ref" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
 
-_ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
-_ += `    <label>Görünen Ad</label>\n`;
-_ += `    <input name="name" autocomplete="name">\n`;
-_ += `  </div>\n`;
+_ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
+_ += `    <label>Görünen Ad</label>\n`;
+_ += `    <input name="name" autocomplete="name">\n`;
+_ += `  </div>\n`;
 
-_ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
-_ += `    <label>Kullanıcı Adı</label>\n`;
-_ += `    <input name="nick" autocomplete="username">\n`;
-_ += `  </div>\n`;
+_ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
+_ += `    <label>Kullanıcı Adı</label>\n`;
+_ += `    <input name="nick" autocomplete="username">\n`;
+_ += `  </div>\n`;
 
-_ += `  <div class="auth-field">\n`;
-_ += `    <label>E-Posta</label>\n`;
-_ += `    <input name="email" autocomplete="username">\n`;
-_ += `  </div>\n`;
+_ += `  <div class="auth-field">\n`;
+_ += `    <label>E-Posta</label>\n`;
+_ += `    <input name="email" autocomplete="username">\n`;
+_ += `  </div>\n`;
 
-_ += `  <div class="auth-field">\n`;
-_ += `    <label>Parola</label>\n`;
-_ += `    <input name="pass" autocomplete="current-password" type="password">\n`;
-_ += `  </div>\n`;
+_ += `  <div class="auth-field">\n`;
+_ += `    <label>Parola</label>\n`;
+_ += `    <input name="pass" autocomplete="current-password" type="password">\n`;
+_ += `  </div>\n`;
 
 
-_ += `  <button login-submit button down topluyo-modal-confirm-button>Giriş Yap</button>\n`;
+_ += `  <button login-submit button down topluyo-modal-confirm-button>Giriş Yap</button>\n`;
 
-_ += `  <div login-verify-box flex-y gap style="display:none;margin-top:.5em;">\n`;
-_ += `    <div muted>E-posta doğrulama kodu</div>\n`;
-_ += `    <div flex-x gap>\n`;
-_ += `      <input name="verify_code" placeholder="verify..." space>\n`;
-_ += `      <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{\n`;
-_ += `        if(e.status=='success'){\n`;
-_ += `          const formData = new URLSearchParams();\n`;
-_ += `          formData.append('access', e.data);\n`;
-_ += `          return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{\n`;
-_ += `            Components.Modal.hide();\n`;
-_ += `            Route.api({api:'/!api/user/info',setify:'user'});\n`;
-_ += `            Route.connectDirect();\n`;
-_ += `          });\n`;
-_ += `        }\n`;
-_ += `        documenter.alert.status(e);\n`;
-_ += `      }))">Doğrula</button>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `  <div login-verify-box flex-y gap style="display:none;margin-top:.5em;">\n`;
+_ += `    <div muted>E-posta doğrulama kodu</div>\n`;
+_ += `    <div flex-x gap>\n`;
+_ += `      <input name="verify_code" placeholder="verify..." space>\n`;
+_ += `      <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{\n`;
+_ += `        if(e.status=='success'){\n`;
+_ += `          const formData = new URLSearchParams();\n`;
+_ += `          formData.append('access', e.data);\n`;
+_ += `          return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{\n`;
+_ += `            Components.Modal.hide();\n`;
+_ += `            Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `            Route.connectDirect();\n`;
+_ += `          });\n`;
+_ += `        }\n`;
+_ += `        documenter.alert.status(e);\n`;
+_ += `      }))">Doğrula</button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 
-_ += `</form>\n`;
+_ += `</form>\n`;
 
 
 
@@ -6223,13 +6183,13 @@ let _ = "";
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
 $Rendex["User.Menu.Header"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Header"];
 let _ = "";
-_ += `  <div user-menu-header flex-x center gap>\n`;
-_ += `    <img src="${ $_['image'] }" />\n`;
-_ += `    <div flex-y style="min-width:0;line-height:1.2;">\n`;
-_ += `      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ $_['name'] }</b>\n`;
-_ += `      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + $_['nick'] }</div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `  <div user-menu-header flex-x center gap>\n`;
+_ += `    <img src="${ $_['image'] }" />\n`;
+_ += `    <div flex-y style="min-width:0;line-height:1.2;">\n`;
+_ += `      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ $_['name'] }</b>\n`;
+_ += `      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + $_['nick'] }</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
@@ -6237,34 +6197,34 @@ $Rendex["User.Profile.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that
 let _ = "";
  let u = $_ || {}
  let badges = String(u.badges || '').split(',').filter(e => e.trim())
-_ += `  <div user-profile-card flex-y>\n`;
-_ += `    <div user-profile-banner onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
-_ += `      <img src="${ Components.CdnUrl(u.background || '') }" onerror="this.style.display='none'"/>\n`;
-_ += `    </div>\n`;
-_ += `    <div user-profile-card-body flex-y gap>\n`;
-_ += `      <div flex-x center gap user-profile-card-id onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
-_ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'"/>\n`;
-_ += `        <div flex-y style="min-width:0;line-height:1.2;">\n`;
-_ += `          <b user-profile-name>${ u.name }</b>\n`;
-_ += `          <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + u.nick }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `  <div user-profile-card flex-y>\n`;
+_ += `    <div user-profile-banner onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `      <img src="${ Components.CdnUrl(u.background || '') }" onerror="this.style.display='none'"/>\n`;
+_ += `    </div>\n`;
+_ += `    <div user-profile-card-body flex-y gap>\n`;
+_ += `      <div flex-x center gap user-profile-card-id onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'"/>\n`;
+_ += `        <div flex-y style="min-width:0;line-height:1.2;">\n`;
+_ += `          <b user-profile-name>${ u.name }</b>\n`;
+_ += `          <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + u.nick }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 if (badges.length) {
-_ += `        <div user-profile-badges flex-x gap>\n`;
+_ += `        <div user-profile-badges flex-x gap>\n`;
 for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span user-profile-badge>${ $badge.trim() }</span>\n`;
+_ += `            <span user-profile-badge>${ $badge.trim() }</span>\n`;
 }
-_ += `        </div>\n`;
+_ += `        </div>\n`;
 }
 if (u.about_me) {
-_ += `        <div user-profile-about>${ u.about_me }</div>\n`;
+_ += `        <div user-profile-about>${ u.about_me }</div>\n`;
 }
-_ += `      <button down user-profile-edit onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
-_ += `        <div documenter-icon="edit"></div>\n`;
-_ += `        Profili Düzenle\n`;
-_ += `      </button>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `      <button down user-profile-edit onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `        <div documenter-icon="edit"></div>\n`;
+_ += `        Profili Düzenle\n`;
+_ += `      </button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu 
@@ -6276,117 +6236,117 @@ let _ = "";
  let accept = $Base.get("friends."+target.id+".accept",-1)
  let direction = $Base.get("friends."+target.id+".direction",-1)
  let blocked = !!$Base.get('blocked.'+target.id)
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">\n`;
-_ += `    <div documenter-icon="profile"></div>\n`;
-_ += `    ${ Lang('profile') }\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `    ${ Lang('profile') }\n`;
+_ += `  </div>\n`;
 if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">\n`;
-_ += `    <b style="width:1.25em;text-align:center;font-size:1.1em;">@</b>\n`;
-_ += `    ${ Lang('mention') }\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
+_ += `    ${ Lang('mention') }\n`;
+_ += `  </div>\n`;
 }
 if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">\n`;
-_ += `    <div documenter-icon="email"></div>\n`;
-_ += `    ${ Lang('send message') }\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
+_ += `    ${ Lang('send message') }\n`;
+_ += `  </div>\n`;
 }
 if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
-_ += `    ${ Lang('note') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-dot user-menu-note-dot="${ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }"></span>\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `    ${ Lang('note') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-dot user-menu-note-dot="${ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }"></span>\n`;
+_ += `  </div>\n`;
 }
-_ += `  <div class="context-menu-separator"></div>\n`;
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <div documenter-icon="build"></div>\n`;
-_ += `    ${ Lang('apps') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow>›</span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+_ += `  <div class="context-menu-separator"></div>\n`;
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>\n`;
+_ += `    ${ Lang('apps') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
 if (!isMe) {
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <div documenter-icon="plus"></div>\n`;
-_ += `    ${ Lang('invite to server') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow>›</span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>\n`;
+_ += `    ${ Lang('invite to server') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
 }
 if (!isMe) {
 if (accept==-1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <div documenter-icon="person-add"></div>\n`;
-_ += `        ${ Lang('add friend') }\n`;
-_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `        ${ Lang('add friend') }\n`;
+_ += `      </div>\n`;
 } else if (accept==0 && direction==1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <div documenter-icon="times"></div>\n`;
-_ += `        ${ Lang('cancel add request') }\n`;
-_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `        ${ Lang('cancel add request') }\n`;
+_ += `      </div>\n`;
 } else if (accept==0 && direction==-1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <div documenter-icon="person-add"></div>\n`;
-_ += `        ${ Lang('accept friend') }\n`;
-_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `        ${ Lang('accept friend') }\n`;
+_ += `      </div>\n`;
 } else if (accept==1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <div documenter-icon="user"></div>\n`;
-_ += `        ${ Lang('remove friend') }\n`;
-_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `        ${ Lang('remove friend') }\n`;
+_ += `      </div>\n`;
 }
 }
 if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="visibility_lock"></div>\n`;
-_ += `    <span user-menu-ignore-text="${ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }">${ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }</span>\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
+_ += `    <span user-menu-ignore-text="${ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }">${ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }</span>\n`;
+_ += `  </div>\n`;
 }
 if (!isMe) {
 if (!blocked) {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
-_ += `      <div documenter-icon="block"></div>\n`;
-_ += `      ${ Lang('block this user') }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
+_ += `      ${ Lang('block this user') }\n`;
+_ += `    </div>\n`;
 } else {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
-_ += `      <div documenter-icon="block"></div>\n`;
-_ += `      ${ Lang('unblock this user') }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
+_ += `      ${ Lang('unblock this user') }\n`;
+_ += `    </div>\n`;
 }
 }
 if (Route.group_id) {
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <div documenter-icon="verify"></div>\n`;
-_ += `    ${ Lang('roles') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow>›</span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>\n`;
+_ += `    ${ Lang('roles') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
 }
-_ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
-_ += `    <div documenter-icon="copy"></div>\n`;
-_ += `    ${ Lang('copy user id') }\n`;
-_ += `  </div>\n`;
+_ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `    ${ Lang('copy user id') }\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Apps 
 $Rendex["User.Menu.Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Apps"];
 let _ = "";
 for (let [$i , $app] of Object.entries($Base.get('$app_library',{}) )) {
-_ += `    <div class="context-menu-item" onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
-_ += `      <img src="${ $app['image'] }" style="width:1.4em;height:1.4em;border-radius:.3em;object-fit:cover;"/>\n`;
-_ += `      ${ $app['name'] }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
+_ += `      <img src="${ $app['image'] }" style="width:1.4em;height:1.4em;border-radius:.3em;object-fit:cover;"/>\n`;
+_ += `      ${ $app['name'] }\n`;
+_ += `    </div>\n`;
 }
 if (Object.keys($Base.get('$app_library',{})).length==0) {
-_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
-_ += `      ${ Lang('no app installed') }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
+_ += `      ${ Lang('no app installed') }\n`;
+_ += `    </div>\n`;
 }
 ;return _; };
 
@@ -6397,15 +6357,15 @@ let _ = "";
  let role_ids = String($Base.get('groups.'+group_id+'.$member.'+$_1+'.role_ids','')).split(',')
  let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r=>role_ids.includes(String(r.id)))
 for (let [$i , $role] of Object.entries(roles )) {
-_ += `    <div class="context-menu-item" style="pointer-events:none;">\n`;
-_ += `      <span style="width:.9em;height:.9em;border-radius:50%;background:${ $role['color'] };flex:0 0 auto;"></span>\n`;
-_ += `      ${ $role['name'] }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" style="pointer-events:none;">\n`;
+_ += `      <span style="width:.9em;height:.9em;border-radius:50%;background:${ $role['color'] };flex:0 0 auto;"></span>\n`;
+_ += `      ${ $role['name'] }\n`;
+_ += `    </div>\n`;
 }
 if (roles.length==0) {
-_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
-_ += `      ${ Lang('no role') }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
+_ += `      ${ Lang('no role') }\n`;
+_ += `    </div>\n`;
 }
 ;return _; };
 
@@ -6472,10 +6432,53 @@ _ += `  </div>\n`;
 $Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
 let _ = "";
 for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
-_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
-_ += `      <img src="${ $group['image'] }" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
-_ += `      ${ $group['name'] }\n`;
-_ += `    </div>\n`;
+_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
+_ += `      <img src="${ $group['image'] }" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
+_ += `      ${ $group['name'] }\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Hero/Hero.html
+$Rendex["Hero"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Hero"];
+let _ = "";
+_ += `<section class="em-hero" data-em-hero>\n`;
+_ += `  <a class="em-hero__badge" href="javascript:void(0)" onclick="Components.ServersPanel.Open(this)">\n`;
+_ += `    Yeni: DM artık tam sayfa <span aria-hidden="true">→</span>\n`;
+_ += `  </a>\n`;
+
+_ += `  <h1 class="em-hero__title" aria-label="Herkes için engelsiz bir meydan">\n`;
+_ += `    <span class="em-hero__lead" aria-hidden="true">Herkes için engelsiz bir</span>\n`;
+_ += `    <span class="em-hero__rotator" aria-hidden="true"\n`;
+_ += `          data-em-words="meydan,topluluk,sohbet,buluşma,alan">\n`;
+_ += `      <span class="em-hero__sizer">&nbsp;</span>\n`;
+_ += `      <span class="em-hero__word is-active">meydan</span>\n`;
+_ += `    </span>\n`;
+_ += `  </h1>\n`;
+
+_ += `  <p class="em-hero__text">\n`;
+_ += `    Sunucular kur, arkadaşlarınla yaz, topluluğunu büyüt.\n`;
+_ += `    Hepsi tek yerde, herkes için erişilebilir.\n`;
+_ += `  </p>\n`;
+
+_ += `  <div class="em-hero__actions">\n`;
+_ += `    <a class="em-btn em-btn--ghost" href="javascript:void(0)" onclick="Components.ServersPanel.Open(this)">Sunuculara göz at</a>\n`;
+_ += `    <a class="em-btn em-btn--primary" href="javascript:void(0)" onclick="Components.Landing.ShowAuth()">Giriş yap <span aria-hidden="true">→</span></a>\n`;
+_ += `  </div>\n`;
+_ += `</section>\n`;
+;return _; };
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/GroupsRail/GroupsRail.html
+$Rendex["GroupsRail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupsRail"];
+let _ = "";
+
+;return _; };
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/GroupsRail/GroupsRail.html -> MyGroupsList 
+$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
+let _ = "";
+for (let [$i , $g] of Object.entries($_ || {} )) {
+_ += `    <a down over class="group" href="/${ $g.nick }" title="${ attr($g.name || '') }">\n`;
+_ += `      <img src="${ Components.CdnUrl($g.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'"/>\n`;
+_ += `    </a>\n`;
 }
 ;return _; };
 

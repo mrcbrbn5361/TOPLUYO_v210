@@ -1,32 +1,32 @@
 <div tab-panel style="border-top: 1.5px solid var(--light);">
   <div tab-title></div>
   <div tab-menus>
-    <div tab-menu><div documenter-icon="profile"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
       
       <div flex-y>
         <div>{{ Lang('my profile') }}</div>
         <div muted>{{ Lang('image,name,nick,about_me') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="socials"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>
       <div flex-y>
         <div>{{ Lang('accounts') }}</div>
         <div muted>{{ Lang('social accounts') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="user_key"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-key"/></svg>
       <div flex-y>
         <div>{{ Lang('security') }}</div>
         <div muted>{{ Lang('email,2fa,password') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="visibility_lock"></div>{{ Lang('permissions') }}</div>
-    <div tab-menu><div documenter-icon="dangerous"></div>{{ Lang('blocked users') }}</div>
-    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>{{ Lang('devices' )}}</div>
-    <div tab-menu><div documenter-icon="notification"></div>{{ Lang('notifications') }}</div>
-    <div tab-menu><div documenter-icon="shortcuts"></div>{{ Lang('shortcuts') }}</div>
-    <div tab-menu><div documenter-icon="theme"></div>{{ Lang('theme') }}</div>
-    <div tab-menu><div documenter-icon="console"></div>{{ Lang('developer console') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>{{ Lang('permissions') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-x"/></svg>{{ Lang('blocked users') }}</div>
+    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>{{ Lang('devices' )}}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>{{ Lang('notifications') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>{{ Lang('shortcuts') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>{{ Lang('theme') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-square-terminal"/></svg>{{ Lang('developer console') }}</div>
   </div>
   <div tab-areas>
     <div tab-area>

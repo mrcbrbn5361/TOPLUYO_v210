@@ -150,47 +150,7 @@
   <div class="lp-shell" id="landing-marketing">
 
     <!-- HERO -->
-    <section class="lp-hero">
-      <div class="lp-hero-text">
-        <h1>Grup sohbeti<br><b>tam eğlence</b></h1>
-        <p>Engelsiz Meydan; herkes için erişilebilir, Türkçe topluluk ve sohbet platformu. Odalara katıl, insanlarla tanış, sesli sohbetlerde takıl.</p>
-        <div class="lp-buttons">
-          <button class="lp-btn lp-btn-primary" onclick="Components.Landing.OpenBrowser()">Tarayıcıda Aç</button>
-          <button class="lp-btn lp-btn-ghost" onclick="Components.Landing.ShowAuth()">Giriş Yap</button>
-        </div>
-      </div>
-      <div class="lp-hero-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-chat">
-            <div class="lp-msg">
-              <div class="lp-avatar"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Selin <span>bugün 20:14</span></div>
-                <div class="lp-reply-line">Mirac: Hoş geldiniz meydana!</div>
-                <div class="lp-bubble">Merhaba! Sesli odaya katılabilir miyim?</div>
-                <div class="lp-reactions"><span class="lp-reaction mine">👍 2</span><span class="lp-reaction">🎉 1</span></div>
-              </div>
-            </div>
-            <div class="lp-msg">
-              <div class="lp-avatar g2"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Mirac <span>bugün 20:15</span></div>
-                <div class="lp-bubble">Tabii, buyur gel — mikrofon açık 🎤</div>
-              </div>
-            </div>
-            <div class="lp-msg">
-              <div class="lp-avatar g3"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Ayşe <span>bugün 20:16</span></div>
-                <div class="lp-bubble">Ben de geldim! Ekran okuyucuyla her şey tertemiz okunuyor 👏</div>
-              </div>
-            </div>
-          </div>
-          <div class="lp-composer"><span>Mesaj gönder…</span><span class="lp-send">Gönder</span></div>
-        </div>
-      </div>
-    </section>
+    {{ $Rendex['Hero']() }}
 
     <!-- ÖZELLİK 1: sohbet -->
     <section class="lp-feature">
@@ -616,7 +576,7 @@
             <b explore-index-group-is-live>{{ Lang("live") }} <span mute>({{$group['viewer_count']}})</span> </b>
           @end
           <div favicon style="font-size:82px;">
-            <img src="{{$group['image']}}" />
+            <img src="{{ Components.CdnUrl($group['image'] || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" />
           </div>
           <div explore-index-group-box flex-y gap space>
             <b explore-index-group-name>{{$group['name']}}</b>
@@ -657,7 +617,7 @@
       <b explore-index-group-is-live>{{ Lang("live") }} <span mute>({{$_['viewer_count']}})</span> </b>
     @end
     <div favicon style="font-size:82px;">
-      <img src="{{$_['image']}}" />
+      <img src="{{ Components.CdnUrl($_['image'] || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" />
     </div>
     <div explore-index-group-box flex-y gap space>
       <b explore-index-group-name>{{$_['name']}}</b>
